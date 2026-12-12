@@ -273,10 +273,6 @@
       width: 9px; height: 9px; border-radius: 50%;
       background: #22c55e; box-shadow: 0 0 6px #22c55e; display: inline-block;
     }
-    .offline-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: #808ba3; display: inline-block;
-    }
     .usp-status-box {
       background: linear-gradient(135deg, #2b56d6 0%, #193ba6 100%);
       border: 1px solid rgba(10, 25, 80, 0.35);
@@ -756,8 +752,8 @@
       />
       <div class="top-right-controls">
         <div id="usersOnlineBadge" class="online-badge" onclick="navigate('explore')">0 members</div>
-        <button id="topAuthBtn" class="auth-pill" onclick="openAuthModal('Log in or sign up with email verification.')">
-          Log In / Sign Up
+        <button id="topUserBtn" class="auth-pill" onclick="openNicknameModal('Pick any username to start posting and chatting immediately.')">
+          Set Username
         </button>
       </div>
     </header>
@@ -777,7 +773,7 @@
           <span id="friendReqBadge">&gt;</span>
         </a>
         <a class="nav-item" id="nav-account" onclick="navigate('account')">
-          <span>Account</span>
+          <span>My Profile</span>
           <span>&gt;</span>
         </a>
         <a class="nav-item" id="nav-chat" onclick="navigate('chat')">
@@ -803,41 +799,22 @@
     <main class="main-area" id="mainView"></main>
   </div>
 
-  <!-- AUTH MODAL -->
-  <div class="modal-backdrop" id="authModal">
+  <!-- INSTANT USERNAME MODAL (NO EMAIL REQUIRED) -->
+  <div class="modal-backdrop" id="nicknameModal">
     <div class="modal-box">
       <div class="modal-header">
-        <span>Public Quotum Chat — Account &amp; Email Verification</span>
-        <button class="btn" style="padding:3px 9px;" onclick="closeModal('authModal')">X</button>
+        <span>Public Quotum Chat — Choose Your Username</span>
+        <button class="btn" style="padding:3px 9px;" onclick="closeModal('nicknameModal')">X</button>
       </div>
-      <div class="modal-body">
-        <p id="authReasonText" style="color:var(--blue-deep); font-weight:700; font-size:13px;"></p>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn btn-blue" id="tabLoginBtn" onclick="switchAuthTab('login')">Log In</button>
-          <button type="button" class="btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
+      <form class="modal-body" onsubmit="submitNickname(event)">
+        <p id="nickReasonText" style="color:var(--blue-deep); font-weight:700; font-size:13px;"></p>
+        <div>
+          <label class="field-label">Username (no email or password needed)</label>
+          <input id="nickInput" class="field-input" required minlength="2" maxlength="28" placeholder="Enter your username..." />
         </div>
-
-        <form id="authForm" onsubmit="submitAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
-          <div id="registerUserWrap" style="display:none;">
-            <label class="field-label">Username</label>
-            <input id="authUsername" class="field-input" minlength="2" placeholder="Choose a username..." />
-          </div>
-          <div>
-            <label class="field-label">Email Address</label>
-            <input id="authEmail" type="email" class="field-input" required placeholder="you@example.com" />
-          </div>
-          <div>
-            <label class="field-label">Password</label>
-            <input id="authPass" type="password" class="field-input" required minlength="6" placeholder="At least 6 characters" />
-          </div>
-          <p id="authStatusMsg" style="color:#15803d; font-weight:700; font-size:12.5px; line-height:1.45;"></p>
-          <p id="authError" style="color:#dc2626; font-weight:700; font-size:12.5px; line-height:1.45;"></p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="submit" id="authSubmitBtn" class="btn btn-green" style="flex:1; font-size:14px; padding:9px;">Log In &gt;&gt;</button>
-            <button type="button" id="resendBtn" class="btn" style="display:none;" onclick="resendVerificationEmail()">Resend Email</button>
-          </div>
-        </form>
-      </div>
+        <p id="nickError" style="color:#dc2626; font-weight:700; font-size:12.5px;"></p>
+        <button type="submit" class="btn btn-green" style="font-size:14px; padding:9px;">Enter PQChat &gt;&gt;</button>
+      </form>
     </div>
   </div>
 
@@ -906,17 +883,12 @@
     const SUPABASE_URL = 'https://jrvqpivbtvjmzmigfauj.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable__TiX0MUy0uccCwOIUYBnsQ_qsnptvdc';
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        detectSessionInUrl: true,
-        persistSession: true,
-        autoRefreshToken: true
-      }
-    });
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const STORAGE_USER_KEY = 'pqchat_guest_identity_v1';
 
     let state = {
-      sessionUser: null,
-      profile: null,
+      currentUser: null, // { id, username }
       profiles: [],
       subforums: [],
       posts: [],
@@ -934,7 +906,31 @@
     let activePrivateChatUserId = null;
     let searchQuery = '';
     let sortMode = 'algorithm';
-    let authMode = 'login';
+    let pendingAction = null;
+
+    function generateUuid() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    function loadStoredUser() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.id && parsed.username) return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function saveStoredUser(userObj) {
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(userObj));
+      state.currentUser = userObj;
+    }
 
     function formatDateShort(iso) {
       if (!iso) return '--/--/--';
@@ -963,164 +959,76 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    function switchAuthTab(mode) {
-      authMode = mode;
-      document.getElementById('authError').textContent = '';
-      document.getElementById('authStatusMsg').textContent = '';
-      document.getElementById('resendBtn').style.display = 'none';
-      document.getElementById('registerUserWrap').style.display = mode === 'register' ? 'block' : 'none';
-      document.getElementById('tabLoginBtn').className = mode === 'login' ? 'btn btn-blue' : 'btn';
-      document.getElementById('tabRegisterBtn').className = mode === 'register' ? 'btn btn-blue' : 'btn';
-      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Log In >>' : 'Send Verification Email >>';
+    function openNicknameModal(reason = '', afterCallback = null) {
+      pendingAction = afterCallback;
+      document.getElementById('nickReasonText').textContent = reason;
+      document.getElementById('nickError').textContent = '';
+      document.getElementById('nickInput').value = state.currentUser ? state.currentUser.username : '';
+      document.getElementById('nicknameModal').classList.add('open');
+      setTimeout(() => document.getElementById('nickInput').focus(), 40);
     }
 
-    function openAuthModal(reason = '') {
-      document.getElementById('authReasonText').textContent = reason;
-      document.getElementById('authError').textContent = '';
-      document.getElementById('authStatusMsg').textContent = '';
-      document.getElementById('resendBtn').style.display = 'none';
-      document.getElementById('authModal').classList.add('open');
+    async function ensureUserIdentity(reason, callback = null) {
+      if (state.currentUser) return true;
+      openNicknameModal(reason || 'Pick a username to participate.', callback);
+      return false;
     }
 
-    function requireLogin(reason) {
-      if (!state.sessionUser) {
-        openAuthModal(reason || 'Log in with a verified account to use this feature.');
-        return false;
-      }
-      return true;
-    }
-
-    async function handleEmailRedirectCallback() {
-      const cleanUrl = window.location.origin + window.location.pathname;
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get('code');
-      const tokenHash = params.get('token_hash');
-      const type = params.get('type');
-
-      if (code) {
-        await sb.auth.exchangeCodeForSession(code);
-        window.history.replaceState({}, document.title, cleanUrl);
-      } else if (tokenHash && type) {
-        await sb.auth.verifyOtp({ token_hash: tokenHash, type });
-        window.history.replaceState({}, document.title, cleanUrl);
-      }
-    }
-
-    async function resendVerificationEmail() {
-      const email = document.getElementById('authEmail').value.trim();
-      const errEl = document.getElementById('authError');
-      const okEl = document.getElementById('authStatusMsg');
+    async function submitNickname(e) {
+      e.preventDefault();
+      const rawName = document.getElementById('nickInput').value.trim();
+      const errEl = document.getElementById('nickError');
       errEl.textContent = '';
-      okEl.textContent = '';
 
-      if (!email) {
-        errEl.textContent = 'Enter your email address first.';
+      if (rawName.length < 2) {
+        errEl.textContent = 'Please enter at least 2 characters.';
         return;
       }
 
-      const redirectUrl = window.location.origin + window.location.pathname;
-      const { error } = await sb.auth.resend({
-        type: 'signup',
-        email,
-        options: { emailRedirectTo: redirectUrl }
+      const existingMatch = state.profiles.find(p => p.username.toLowerCase() === rawName.toLowerCase());
+      if (existingMatch && (!state.currentUser || state.currentUser.id !== existingMatch.id)) {
+        saveStoredUser({ id: existingMatch.id, username: existingMatch.username });
+        closeModal('nicknameModal');
+        await syncAllData();
+        if (pendingAction) {
+          const fn = pendingAction;
+          pendingAction = null;
+          fn();
+        }
+        return;
+      }
+
+      const userId = state.currentUser ? state.currentUser.id : generateUuid();
+      const { error } = await sb.from('profiles').upsert({
+        id: userId,
+        username: rawName,
+        avatar_color: '#1b49db'
       });
 
       if (error) {
         errEl.textContent = error.message;
-      } else {
-        okEl.textContent = 'Verification email sent. Check your inbox and spam folder.';
+        return;
       }
-    }
 
-    async function submitAuth(e) {
-      e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPass').value;
-      const username = document.getElementById('authUsername').value.trim();
-      const errEl = document.getElementById('authError');
-      const okEl = document.getElementById('authStatusMsg');
-      const resendBtn = document.getElementById('resendBtn');
-      errEl.textContent = '';
-      okEl.textContent = '';
-      resendBtn.style.display = 'none';
+      saveStoredUser({ id: userId, username: rawName });
+      closeModal('nicknameModal');
+      await syncAllData();
 
-      const redirectUrl = window.location.origin + window.location.pathname;
-
-      if (authMode === 'register') {
-        const cleanUser = username.toLowerCase().replace(/[^a-z0-9_]/g, '') || email.split('@')[0];
-        const { data, error } = await sb.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: redirectUrl,
-            data: { username: cleanUser }
-          }
-        });
-
-        if (error) {
-          errEl.textContent = error.message;
-          resendBtn.style.display = 'inline-block';
-          return;
-        }
-
-        if (data.user && !data.session) {
-          okEl.textContent = 'Verification email sent. Open the link in your email to activate your account.';
-          resendBtn.style.display = 'inline-block';
-        } else if (data.user) {
-          await ensureProfileRow(data.user, cleanUser);
-          closeModal('authModal');
-          await syncAllData();
-        }
-      } else {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          errEl.textContent = error.message;
-          if (error.message.toLowerCase().includes('confirm')) {
-            resendBtn.style.display = 'inline-block';
-          }
-          return;
-        }
-        await ensureProfileRow(data.user);
-        closeModal('authModal');
-        await syncAllData();
+      if (pendingAction) {
+        const fn = pendingAction;
+        pendingAction = null;
+        fn();
       }
-    }
-
-    async function ensureProfileRow(user, forcedUsername = null) {
-      if (!user) return;
-      const { data: existing } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-      if (!existing) {
-        const uname = forcedUsername || user.user_metadata?.username || user.email.split('@')[0];
-        await sb.from('profiles').insert({
-          id: user.id,
-          username: `${uname}_${user.id.slice(0, 4)}`,
-          avatar_color: '#1b49db'
-        });
-      }
-    }
-
-    async function logoutUser() {
-      await sb.auth.signOut();
-      state.sessionUser = null;
-      state.profile = null;
-      state.friends = [];
-      state.incomingRequests = [];
-      renderAll();
     }
 
     async function syncAllData() {
-      const { data: sessData } = await sb.auth.getSession();
-      state.sessionUser = sessData?.session?.user || null;
-
-      if (state.sessionUser) {
-        await ensureProfileRow(state.sessionUser);
-      }
+      state.currentUser = loadStoredUser();
 
       const [profRes, sfRes, postRes, msgRes, reactRes] = await Promise.all([
         sb.from('profiles').select('*').order('created_at', { ascending: false }),
         sb.from('communities').select('*').order('created_at', { ascending: false }),
         sb.from('posts').select('*').order('created_at', { ascending: false }),
-        sb.from('global_messages').select('*').order('created_at', { ascending: true }).limit(400),
+        sb.from('global_messages').select('*').order('created_at', { ascending: true }).limit(450),
         sb.from('reactions').select('*')
       ]);
 
@@ -1129,15 +1037,23 @@
       state.posts = postRes.data || [];
       state.publicChat = msgRes.data || [];
       state.reactions = reactRes.data || [];
-      state.profile = state.sessionUser
-        ? state.profiles.find(p => p.id === state.sessionUser.id) || null
-        : null;
+
+      if (state.currentUser) {
+        const inDb = state.profiles.find(p => p.id === state.currentUser.id);
+        if (!inDb) {
+          await sb.from('profiles').upsert({
+            id: state.currentUser.id,
+            username: state.currentUser.username,
+            avatar_color: '#1b49db'
+          });
+        }
+      }
 
       const metaMap = {};
       const commentsMap = {};
       const friendSet = new Set();
       const reqSet = new Set();
-      const myId = state.sessionUser?.id;
+      const myId = state.currentUser?.id;
 
       for (const m of state.publicChat) {
         const txt = String(m.content || '');
@@ -1187,10 +1103,11 @@
       };
     }
 
-    function navigate(view, extraId = null) {
+    async function navigate(view, extraId = null) {
       if (view === 'account' && !extraId) {
-        if (!requireLogin('Log in to edit your account and profile.')) return;
-        viewedProfileId = state.sessionUser.id;
+        const ok = await ensureUserIdentity('Choose a username to open and edit your profile.', () => navigate('account'));
+        if (!ok) return;
+        viewedProfileId = state.currentUser.id;
       }
       if (view === 'profile' && extraId) {
         viewedProfileId = extraId;
@@ -1219,9 +1136,10 @@
     }
 
     async function saveProfileMeta(partialObj) {
-      if (!requireLogin()) return;
+      const ok = await ensureUserIdentity('Choose a username first.', () => saveProfileMeta(partialObj));
+      if (!ok) return;
       await sb.from('global_messages').insert({
-        user_id: state.sessionUser.id,
+        user_id: state.currentUser.id,
         content: '__META__:' + JSON.stringify(partialObj)
       });
       await syncAllData();
@@ -1236,13 +1154,15 @@
     }
 
     async function saveStatusUpdate() {
-      if (!requireLogin()) return;
+      const ok = await ensureUserIdentity('Choose a username to set your status.', saveStatusUpdate);
+      if (!ok) return;
       const val = document.getElementById('sidebarStatusInput').value.trim();
       await saveProfileMeta({ status: val || 'Online on PQChat' });
     }
 
-    function openPostModal() {
-      if (!requireLogin('Log in to create a post.')) return;
+    async function openPostModal() {
+      const ok = await ensureUserIdentity('Choose a username to create a post.', openPostModal);
+      if (!ok) return;
       const sel = document.getElementById('postSubforumSelect');
       sel.innerHTML = `<option value="">Main Home Feed</option>` +
         state.subforums.map(sf => `<option value="${sf.id}" ${selectedSubforumId === sf.id ? 'selected' : ''}>${escapeHtml(sf.name)}</option>`).join('');
@@ -1254,7 +1174,7 @@
 
     async function submitPost(e) {
       e.preventDefault();
-      if (!requireLogin()) return;
+      if (!state.currentUser) return;
       const file = document.getElementById('postMediaFile').files[0];
       const media = await readFileAsDataURL(file);
 
@@ -1268,7 +1188,7 @@
             name: 'General',
             tagline: 'Main community feed',
             homepage_content: 'Welcome to Public Quotum Chat!',
-            creator_id: state.sessionUser.id
+            creator_id: state.currentUser.id
           }).select().single();
           targetCommId = created?.id;
         }
@@ -1282,7 +1202,7 @@
 
       const { error } = await sb.from('posts').insert({
         community_id: targetCommId,
-        user_id: state.sessionUser.id,
+        user_id: state.currentUser.id,
         title: document.getElementById('postTitleInput').value.trim(),
         body: payload,
         media_type: media && media.type.startsWith('image/') ? 'image' : media && media.type.startsWith('audio/') ? 'audio' : media && media.type.startsWith('video/') ? 'video' : 'text',
@@ -1306,8 +1226,9 @@
     }
 
     async function togglePostLike(postId) {
-      if (!requireLogin('Log in to like posts.')) return;
-      const myId = state.sessionUser.id;
+      const ok = await ensureUserIdentity('Choose a username to like posts.', () => togglePostLike(postId));
+      if (!ok) return;
+      const myId = state.currentUser.id;
       const existing = state.reactions.find(r => r.target_type === 'post' && r.target_id === postId && r.actor_id === myId && r.reaction === 'like');
       if (existing) {
         await sb.from('reactions').delete().eq('id', existing.id);
@@ -1327,20 +1248,22 @@
 
     async function submitPostComment(e, postId) {
       e.preventDefault();
-      if (!requireLogin('Log in to reply to posts.')) return;
       const input = document.getElementById('rmCommentInput');
       const txt = input.value.trim();
       if (!txt) return;
+      const ok = await ensureUserIdentity('Choose a username to reply.', () => submitPostComment(e, postId));
+      if (!ok) return;
       await sb.from('global_messages').insert({
-        user_id: state.sessionUser.id,
+        user_id: state.currentUser.id,
         content: `__COMMENT__:${postId}:${txt}`
       });
       await syncAllData();
       openReadMore(postId);
     }
 
-    function openSubforumModal() {
-      if (!requireLogin('Log in to create a subforum.')) return;
+    async function openSubforumModal() {
+      const ok = await ensureUserIdentity('Choose a username to create a subforum.', openSubforumModal);
+      if (!ok) return;
       document.getElementById('sfNameInput').value = '';
       document.getElementById('sfDescInput').value = '';
       document.getElementById('subforumModal').classList.add('open');
@@ -1348,7 +1271,7 @@
 
     async function submitSubforum(e) {
       e.preventDefault();
-      if (!requireLogin()) return;
+      if (!state.currentUser) return;
       const name = document.getElementById('sfNameInput').value.trim();
       const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
       const { error } = await sb.from('communities').insert({
@@ -1356,7 +1279,7 @@
         name,
         tagline: document.getElementById('sfDescInput').value.trim(),
         homepage_content: document.getElementById('sfDescInput').value.trim(),
-        creator_id: state.sessionUser.id
+        creator_id: state.currentUser.id
       });
       if (error) {
         alert(error.message);
@@ -1367,31 +1290,40 @@
     }
 
     async function sendFriendRequest(targetId) {
-      if (!requireLogin('Log in to add friends.')) return;
+      const ok = await ensureUserIdentity('Choose a username to add friends.', () => sendFriendRequest(targetId));
+      if (!ok) return;
       await sb.from('global_messages').insert({
-        user_id: state.sessionUser.id,
-        content: `__FRIEND_REQ__:${state.sessionUser.id}:${targetId}`
+        user_id: state.currentUser.id,
+        content: `__FRIEND_REQ__:${state.currentUser.id}:${targetId}`
       });
       await syncAllData();
     }
 
     async function acceptFriendRequest(fromId) {
-      if (!requireLogin()) return;
+      if (!state.currentUser) return;
       await sb.from('global_messages').insert({
-        user_id: state.sessionUser.id,
-        content: `__FRIEND_ACC__:${state.sessionUser.id}:${fromId}`
+        user_id: state.currentUser.id,
+        content: `__FRIEND_ACC__:${state.currentUser.id}:${fromId}`
       });
       await syncAllData();
     }
 
     async function sendPublicChat(e) {
       e.preventDefault();
-      if (!requireLogin('Log in to post in the public chatbox.')) return;
       const input = document.getElementById('pubChatInput');
       const txt = input.value.trim();
       if (!txt) return;
+      const ok = await ensureUserIdentity('Choose a username to post in the chatbox.', async () => {
+        await sb.from('global_messages').insert({
+          user_id: state.currentUser.id,
+          content: txt
+        });
+        input.value = '';
+        await syncAllData();
+      });
+      if (!ok) return;
       await sb.from('global_messages').insert({
-        user_id: state.sessionUser.id,
+        user_id: state.currentUser.id,
         content: txt
       });
       input.value = '';
@@ -1400,12 +1332,20 @@
 
     async function sendPrivateChat(e, otherId) {
       e.preventDefault();
-      if (!requireLogin('Log in to send private messages.')) return;
       const input = document.getElementById('privChatInput');
       const txt = input.value.trim();
       if (!txt) return;
+      const ok = await ensureUserIdentity('Choose a username to send private messages.', async () => {
+        await sb.from('global_messages').insert({
+          user_id: state.currentUser.id,
+          content: `__DM__:${otherId}:${txt}`
+        });
+        input.value = '';
+        await syncAllData();
+      });
+      if (!ok) return;
       await sb.from('global_messages').insert({
-        user_id: state.sessionUser.id,
+        user_id: state.currentUser.id,
         content: `__DM__:${otherId}:${txt}`
       });
       input.value = '';
@@ -1452,7 +1392,7 @@
           }).join('')}
         </div>
         <form onsubmit="submitPostComment(event, '${post.id}')" style="display:flex; gap:6px;">
-          <input id="rmCommentInput" class="field-input" placeholder="${state.sessionUser ? 'Write a comment...' : 'Log in to comment...'}" />
+          <input id="rmCommentInput" class="field-input" placeholder="Write a comment..." />
           <button type="submit" class="btn btn-blue">Reply</button>
         </form>
       `;
@@ -1501,27 +1441,27 @@
 
     function renderUserStatusPanel() {
       const panel = document.getElementById('userStatusPanel');
-      if (!state.sessionUser || !state.profile) {
+      if (!state.currentUser) {
         panel.innerHTML = `
           <div class="usp-top">
             <span class="usp-username">Guest</span>
-            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="openAuthModal('Log in to set your status.')">Log In</button>
+            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="openNicknameModal('Pick a username to set your status.')">Set Name</button>
           </div>
           <div class="usp-row">
-            <div class="usp-pfp" onclick="openAuthModal('Log in to set your avatar.')">{pfp}</div>
+            <div class="usp-pfp" onclick="openNicknameModal('Pick a username to customize your avatar.')">{pfp}</div>
             <div class="usp-right">
-              <div class="usp-status-label">Status <span class="offline-dot"></span></div>
-              <textarea class="usp-status-box" readonly onclick="openAuthModal('Log in to set your status.')" placeholder="Log in to set status..."></textarea>
+              <div class="usp-status-label">Status <span class="online-dot"></span></div>
+              <textarea class="usp-status-box" readonly onclick="openNicknameModal('Pick a username to set your status.')" placeholder="Click Set Name to start..."></textarea>
             </div>
           </div>
         `;
         return;
       }
 
-      const meta = getUserMeta(state.sessionUser.id);
+      const meta = getUserMeta(state.currentUser.id);
       panel.innerHTML = `
         <div class="usp-top">
-          <span class="usp-username" style="cursor:pointer;" onclick="navigate('account')">@${escapeHtml(state.profile.username)}</span>
+          <span class="usp-username" style="cursor:pointer;" onclick="navigate('account')">@${escapeHtml(state.currentUser.username)}</span>
           <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="saveStatusUpdate()">Save</button>
         </div>
         <div class="usp-row">
@@ -1537,7 +1477,7 @@
     }
 
     function renderPostCard(post) {
-      const author = getUserById(post.user_id) || { username: 'Member', created_at: post.created_at };
+      const author = getUserById(post.user_id) || { id: post.user_id, username: 'Member', created_at: post.created_at };
       const meta = getUserMeta(post.user_id);
       const sf = state.subforums.find(s => s.id === post.community_id);
       const parsed = parsePostBody(post.body);
@@ -1578,10 +1518,10 @@
     }
 
     function renderFriendsSection() {
-      if (!state.sessionUser) {
+      if (!state.currentUser) {
         return `
           <h2 class="friends-section-title">What your friends are doing:</h2>
-          <div class="empty-state">Log in to add friends and view their status speech bubbles here.</div>
+          <div class="empty-state">Pick a username to add friends and view their status speech bubbles here.</div>
         `;
       }
 
@@ -1589,7 +1529,7 @@
       if (myFriends.length === 0) {
         return `
           <h2 class="friends-section-title">What your friends are doing:</h2>
-          <div class="empty-state">No friends added yet. Open <a style="color:var(--blue-mid); font-weight:700; cursor:pointer;" onclick="navigate('friends')">Friends</a> to send friend requests.</div>
+          <div class="empty-state">No friends added yet. Open <a style="color:var(--blue-mid); font-weight:700; cursor:pointer;" onclick="navigate('friends')">Friends</a> to add members.</div>
         `;
       }
 
@@ -1641,7 +1581,7 @@
 
         main.innerHTML = `
           <div class="welcome-header">
-            <h1 class="welcome-title">Welcome, ${state.profile ? escapeHtml(state.profile.username) : 'Guest'}!</h1>
+            <h1 class="welcome-title">Welcome, ${state.currentUser ? escapeHtml(state.currentUser.username) : 'Guest'}!</h1>
             <a class="whats-new-link" onclick="syncAllData()">
               <span class="wn-top">Refresh</span>
               <span class="wn-sub">Fetch latest posts &amp; chats</span>
@@ -1724,11 +1664,7 @@
       }
 
       if (currentView === 'friends') {
-        if (!state.sessionUser) {
-          main.innerHTML = `<h1 class="welcome-title" style="margin-bottom:12px;">Friends</h1><div class="empty-state">Log in to add and view friends.</div>`;
-          return;
-        }
-        const myId = state.sessionUser.id;
+        const myId = state.currentUser?.id;
         const incoming = state.incomingRequests.map(id => getUserById(id)).filter(Boolean);
         const others = state.profiles.filter(u => u.id !== myId && !state.friends.includes(u.id));
 
@@ -1749,7 +1685,7 @@
           <h3 style="margin-bottom:10px; font-size:15px;">Members on PQChat</h3>
           <div class="post-list">
             ${others.length === 0
-              ? `<div class="empty-state">No other registered members yet.</div>`
+              ? `<div class="empty-state">No other members listed yet.</div>`
               : others.map(u => `
                 <div style="background:#fff; border:1px solid var(--border-soft); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; box-shadow:var(--card-shadow);">
                   <strong style="cursor:pointer; color:var(--blue-deep);" onclick="navigate('profile', '${u.id}')">${escapeHtml(u.username)}</strong>
@@ -1766,10 +1702,10 @@
       }
 
       if (currentView === 'account' || currentView === 'profile') {
-        const target = getUserById(viewedProfileId) || state.profile;
+        const target = getUserById(viewedProfileId) || (state.currentUser ? { id: state.currentUser.id, username: state.currentUser.username, created_at: new Date().toISOString() } : null);
         if (!target) return navigate('home');
         const tMeta = getUserMeta(target.id);
-        const isOwner = state.sessionUser && state.sessionUser.id === target.id;
+        const isOwner = state.currentUser && state.currentUser.id === target.id;
         const userPosts = getSortedPosts(state.posts.filter(p => p.user_id === target.id));
 
         main.innerHTML = `
@@ -1800,7 +1736,7 @@
                   Upload {pfp}
                   <input type="file" accept="image/*" style="display:none;" onchange="uploadProfileImage('pfp', this)" />
                 </label>
-                <button class="btn" onclick="logoutUser()">Log Out</button>
+                <button class="btn" onclick="openNicknameModal('Switch or update your username:')">Switch Username</button>
               ` : `
                 <button class="btn" onclick="activePrivateChatUserId='${target.id}'; navigate('chat')">Private Message</button>
                 <button class="btn btn-green" onclick="sendFriendRequest('${target.id}')">+ Add Friend</button>
@@ -1828,7 +1764,7 @@
           ${quickLinksHtml}
           <div class="post-list">
             ${state.profiles.length === 0
-              ? `<div class="empty-state">No registered members yet.</div>`
+              ? `<div class="empty-state">No members yet.</div>`
               : state.profiles.map(u => {
                 const uMeta = getUserMeta(u.id);
                 return `
@@ -1839,7 +1775,7 @@
                     </div>
                     <div style="display:flex; gap:8px;">
                       <button class="btn" onclick="navigate('profile', '${u.id}')">Profile</button>
-                      ${state.sessionUser && state.sessionUser.id !== u.id ? `<button class="btn btn-blue" onclick="activePrivateChatUserId='${u.id}'; navigate('chat')">Chat</button>` : ''}
+                      ${(!state.currentUser || state.currentUser.id !== u.id) ? `<button class="btn btn-blue" onclick="activePrivateChatUserId='${u.id}'; navigate('chat')">Chat</button>` : ''}
                     </div>
                   </div>
                 `;
@@ -1855,9 +1791,9 @@
           <h1 class="welcome-title" style="margin-bottom:12px;">PQC News</h1>
           ${quickLinksHtml}
           <div style="background:#fff; border:1px solid var(--border-soft); border-radius:12px; padding:18px; line-height:1.6; box-shadow:var(--card-shadow);">
-            <p style="font-weight:700; margin-bottom:6px;">Public Quotum Chat Update:</p>
+            <p style="font-weight:700; margin-bottom:6px;">Open Access Enabled:</p>
             <p style="color:var(--text-muted); font-size:14px;">
-              Email verification flow, custom SMTP support, clickable links in posts and chats, post comments, friend status bubbles, and profile banners/avatars are active.
+              Email signup is disabled for now — anyone can pick a username and immediately post on message boards, create subforums, reply, like, and chat in public or private chatboxes.
             </p>
           </div>
         `;
@@ -1871,15 +1807,15 @@
           !String(m.content).startsWith('__META__:') &&
           !String(m.content).startsWith('__COMMENT__:')
         );
-        const myFriends = state.friends.map(id => getUserById(id)).filter(Boolean);
-        const dmMsgs = state.sessionUser && activePrivateChatUserId
+        const chatTargets = state.profiles.filter(u => !state.currentUser || u.id !== state.currentUser.id);
+        const dmMsgs = state.currentUser && activePrivateChatUserId
           ? state.publicChat.filter(m => {
               const txt = String(m.content);
               if (!txt.startsWith('__DM__:')) return false;
               const parts = txt.split(':');
               const toId = parts[1];
-              return (m.user_id === state.sessionUser.id && toId === activePrivateChatUserId) ||
-                     (m.user_id === activePrivateChatUserId && toId === state.sessionUser.id);
+              return (m.user_id === state.currentUser.id && toId === activePrivateChatUserId) ||
+                     (m.user_id === activePrivateChatUserId && toId === state.currentUser.id);
             })
           : [];
 
@@ -1897,7 +1833,7 @@
                   }).join('')}
                 </div>
                 <form class="chat-form" onsubmit="sendPublicChat(event)">
-                  <input id="pubChatInput" placeholder="${state.sessionUser ? 'Send a message or link...' : 'Log in to chat...'}" />
+                  <input id="pubChatInput" placeholder="Send a message or link..." />
                   <button type="submit" class="btn btn-green" style="border-radius:0;">Send</button>
                 </form>
               </div>
@@ -1905,27 +1841,25 @@
 
             <div>
               <h3 style="margin-bottom:8px; font-size:15px;">Private Chatbox</h3>
-              ${!state.sessionUser ? `<div class="empty-state">Log in to send private messages to friends.</div>` : `
-                <select class="field-input" style="margin-bottom:8px;" onchange="activePrivateChatUserId=this.value; renderMain()">
-                  <option value="">-- Select Friend --</option>
-                  ${myFriends.map(f => `<option value="${f.id}" ${activePrivateChatUserId === f.id ? 'selected' : ''}>${escapeHtml(f.username)}</option>`).join('')}
-                </select>
-                ${activePrivateChatUserId ? `
-                  <div class="chat-box-container" style="height:386px;">
-                    <div class="chat-messages">
-                      ${dmMsgs.map(m => {
-                        const au = getUserById(m.user_id) || { username: 'Member' };
-                        const bodyText = String(m.content).split(':').slice(2).join(':');
-                        return `<div class="chat-msg"><strong>${escapeHtml(au.username)}</strong>: ${linkifyHtml(bodyText)}</div>`;
-                      }).join('')}
-                    </div>
-                    <form class="chat-form" onsubmit="sendPrivateChat(event, '${activePrivateChatUserId}')">
-                      <input id="privChatInput" placeholder="Write a private message..." />
-                      <button type="submit" class="btn btn-blue" style="border-radius:0;">Send</button>
-                    </form>
+              <select class="field-input" style="margin-bottom:8px;" onchange="activePrivateChatUserId=this.value; renderMain()">
+                <option value="">-- Select Member --</option>
+                ${chatTargets.map(f => `<option value="${f.id}" ${activePrivateChatUserId === f.id ? 'selected' : ''}>${escapeHtml(f.username)}</option>`).join('')}
+              </select>
+              ${activePrivateChatUserId ? `
+                <div class="chat-box-container" style="height:386px;">
+                  <div class="chat-messages">
+                    ${dmMsgs.length === 0 ? `<em style="color:var(--text-muted);">No private messages yet.</em>` : dmMsgs.map(m => {
+                      const au = getUserById(m.user_id) || { username: 'Member' };
+                      const bodyText = String(m.content).split(':').slice(2).join(':');
+                      return `<div class="chat-msg"><strong>${escapeHtml(au.username)}</strong>: ${linkifyHtml(bodyText)}</div>`;
+                    }).join('')}
                   </div>
-                ` : `<div class="empty-state">Select a friend above to start a private chat.</div>`}
-              `}
+                  <form class="chat-form" onsubmit="sendPrivateChat(event, '${activePrivateChatUserId}')">
+                    <input id="privChatInput" placeholder="Write a private message..." />
+                    <button type="submit" class="btn btn-blue" style="border-radius:0;">Send</button>
+                  </form>
+                </div>
+              ` : `<div class="empty-state">Select any member above to start a private chat.</div>`}
             </div>
           </div>
         `;
@@ -1934,13 +1868,13 @@
 
     function renderAll() {
       document.getElementById('usersOnlineBadge').textContent = `${state.profiles.length} members`;
-      const topBtn = document.getElementById('topAuthBtn');
-      if (state.sessionUser && state.profile) {
-        topBtn.textContent = `@${state.profile.username} (Log Out)`;
-        topBtn.onclick = logoutUser;
+      const topBtn = document.getElementById('topUserBtn');
+      if (state.currentUser) {
+        topBtn.textContent = `@${state.currentUser.username} (Switch)`;
+        topBtn.onclick = () => openNicknameModal('Switch or update your username:');
       } else {
-        topBtn.textContent = 'Log In / Sign Up';
-        topBtn.onclick = () => openAuthModal('Log in or sign up with email verification.');
+        topBtn.textContent = 'Set Username';
+        topBtn.onclick = () => openNicknameModal('Pick any username to start posting and chatting immediately.');
       }
 
       const badge = document.getElementById('friendReqBadge');
@@ -1953,14 +1887,7 @@
       renderMain();
     }
 
-    sb.auth.onAuthStateChange(() => {
-      syncAllData();
-    });
-
-    (async () => {
-      await handleEmailRedirectCallback();
-      await syncAllData();
-    })();
+    syncAllData();
   </script>
 </body>
 </html>

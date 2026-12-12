@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,6 @@
     :root {
       --blue-deep: #1436a6;
       --blue-mid: #2856d6;
-      --blue-light: #eef3ff;
       --green-grad: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
       --red-logo: #e61919;
       --text-main: #182032;
@@ -46,7 +45,6 @@
       min-height: 100vh;
     }
 
-    /* TOP LEFT BRAND */
     .brand-box {
       border-right: 1px solid rgba(255, 255, 255, 0.35);
       border-bottom: 1px solid rgba(255, 255, 255, 0.35);
@@ -74,7 +72,6 @@
       text-shadow: 0 1px 2px rgba(255, 255, 255, 0.45);
     }
 
-    /* TOP BAR */
     .top-bar {
       border-bottom: 1px solid rgba(255, 255, 255, 0.35);
       display: flex;
@@ -137,7 +134,6 @@
     }
     .auth-pill:hover { background: #ffffff; }
 
-    /* LEFT SIDEBAR & UPGRADED BUTTONS */
     .sidebar {
       background: linear-gradient(180deg, #8ca8f8 0%, #7192f2 100%);
       border-right: 1px solid var(--border-soft);
@@ -169,11 +165,6 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
       transition: all 0.15s ease;
-    }
-    .nav-item-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
     }
     .nav-item:hover {
       background: rgba(255, 255, 255, 0.18);
@@ -232,7 +223,6 @@
     .sf-notif { color: #dc2626; }
     .sf-online { color: #15803d; }
 
-    /* BOTTOM LEFT USER STATUS PANEL */
     .user-status-panel {
       margin-top: auto;
       padding: 12px;
@@ -302,7 +292,6 @@
     }
     .usp-status-box::placeholder { color: #d8e4ff; }
 
-    /* MAIN AREA */
     .main-area {
       padding: 20px 26px 46px 24px;
       max-width: 1140px;
@@ -337,7 +326,6 @@
     .wn-top { font-weight: 700; font-size: 14px; display: block; }
     .wn-sub { font-size: 11px; display: block; color: var(--text-muted); }
 
-    /* QUICK LINKS BAR */
     .quick-links-bar {
       display: flex;
       flex-wrap: wrap;
@@ -361,7 +349,6 @@
       border-color: var(--blue-mid);
     }
 
-    /* TOOLBAR */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -401,7 +388,6 @@
       border: 1px solid rgba(10, 25, 90, 0.4);
     }
 
-    /* FEED POST CARDS */
     .post-list { display: flex; flex-direction: column; gap: 14px; }
 
     .post-card {
@@ -499,6 +485,7 @@
       color: var(--text-muted);
       line-height: 1.45;
     }
+    .post-excerpt a { color: var(--blue-mid); font-weight: 700; }
 
     .post-tags {
       display: flex;
@@ -519,7 +506,6 @@
       text-decoration: none;
     }
 
-    /* FRIENDS SECTION */
     .friends-section-title {
       font-family: Georgia, serif;
       font-weight: 700;
@@ -604,7 +590,6 @@
     .friend-name:hover { text-decoration: underline; color: var(--blue-mid); }
     .friend-state { font-weight: 700; font-size: 12.5px; color: #15803d; margin-top: 2px; }
 
-    /* PROFILE */
     .profile-banner {
       height: 190px;
       background: linear-gradient(135deg, #1b49db 0%, #5680f5 55%, #22c55e 100%);
@@ -650,7 +635,6 @@
     }
     .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* CHATBOXES */
     .chat-box-container {
       background: #ffffff;
       border: 1px solid var(--border-soft);
@@ -680,22 +664,6 @@
       word-break: break-word;
     }
     .chat-msg a { color: var(--blue-mid); font-weight: 700; }
-    .emoji-bar {
-      display: flex;
-      gap: 6px;
-      padding: 6px 10px;
-      background: #f8faff;
-      border-top: 1px solid rgba(20, 35, 80, 0.1);
-      flex-wrap: wrap;
-    }
-    .emoji-btn {
-      background: #ffffff;
-      border: 1px solid var(--border-soft);
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 13px;
-      cursor: pointer;
-    }
     .chat-form {
       display: flex;
       border-top: 1px solid var(--border-soft);
@@ -706,7 +674,6 @@
       font-family: inherit; font-size: 13.5px; outline: none;
     }
 
-    /* MODALS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -784,13 +751,13 @@
         id="globalSearch"
         type="text"
         class="search-input"
-        placeholder="Zoek in posts, subforums of leden..."
+        placeholder="Search posts, subforums, or members..."
         oninput="handleSearch(this.value)"
       />
       <div class="top-right-controls">
-        <div id="usersOnlineBadge" class="online-badge" onclick="navigate('explore')">0 leden</div>
-        <button id="topAuthBtn" class="auth-pill" onclick="openAuthModal('Log in of maak direct een account aan.')">
-          Inloggen / Registreren
+        <div id="usersOnlineBadge" class="online-badge" onclick="navigate('explore')">0 members</div>
+        <button id="topAuthBtn" class="auth-pill" onclick="openAuthModal('Log in or sign up with email verification.')">
+          Log In / Sign Up
         </button>
       </div>
     </header>
@@ -798,36 +765,36 @@
     <aside class="sidebar">
       <nav class="nav-menu">
         <a class="nav-item" id="nav-home" onclick="navigate('home')">
-          <span class="nav-item-left"><span>🏠</span><span>Home</span></span>
-          <span>›</span>
+          <span>Home</span>
+          <span>&gt;</span>
         </a>
         <a class="nav-item" id="nav-community" onclick="navigate('community')">
-          <span class="nav-item-left"><span>🌐</span><span>Subforums</span></span>
-          <span>›</span>
+          <span>Subforums</span>
+          <span>&gt;</span>
         </a>
         <a class="nav-item" id="nav-friends" onclick="navigate('friends')">
-          <span class="nav-item-left"><span>🤝</span><span>Vrienden</span></span>
-          <span id="friendReqBadge">›</span>
+          <span>Friends</span>
+          <span id="friendReqBadge">&gt;</span>
         </a>
         <a class="nav-item" id="nav-account" onclick="navigate('account')">
-          <span class="nav-item-left"><span>⚙️</span><span>Mijn Profiel</span></span>
-          <span>›</span>
+          <span>Account</span>
+          <span>&gt;</span>
         </a>
         <a class="nav-item" id="nav-chat" onclick="navigate('chat')">
-          <span class="nav-item-left"><span>💬</span><span>Chatboxes</span></span>
-          <span>›</span>
+          <span>Chatboxes</span>
+          <span>&gt;</span>
         </a>
         <a class="nav-item" id="nav-explore" onclick="navigate('explore')">
-          <span class="nav-item-left"><span>🧭</span><span>Leden &amp; Links</span></span>
-          <span>›</span>
+          <span>Explore &amp; Links</span>
+          <span>&gt;</span>
         </a>
         <a class="nav-item" id="nav-news" onclick="navigate('news')">
-          <span class="nav-item-left"><span>📰</span><span>PQC Updates</span></span>
-          <span>›</span>
+          <span>PQC News</span>
+          <span>&gt;</span>
         </a>
       </nav>
 
-      <div class="sidebar-section-label">Actieve Subforums</div>
+      <div class="sidebar-section-label">Active Subforums</div>
       <div class="sidebar-subforums" id="sidebarSubforums"></div>
 
       <div class="user-status-panel" id="userStatusPanel"></div>
@@ -840,31 +807,35 @@
   <div class="modal-backdrop" id="authModal">
     <div class="modal-box">
       <div class="modal-header">
-        <span>PQChat — Account &amp; Toegang</span>
-        <button class="btn" style="padding:3px 9px;" onclick="closeModal('authModal')">✕</button>
+        <span>Public Quotum Chat — Account &amp; Email Verification</span>
+        <button class="btn" style="padding:3px 9px;" onclick="closeModal('authModal')">X</button>
       </div>
       <div class="modal-body">
         <p id="authReasonText" style="color:var(--blue-deep); font-weight:700; font-size:13px;"></p>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="btn btn-blue" id="tabLoginBtn" onclick="switchAuthTab('login')">Inloggen</button>
-          <button type="button" class="btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Nieuw Account</button>
+          <button type="button" class="btn btn-blue" id="tabLoginBtn" onclick="switchAuthTab('login')">Log In</button>
+          <button type="button" class="btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
         </div>
 
         <form id="authForm" onsubmit="submitAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
           <div id="registerUserWrap" style="display:none;">
-            <label class="field-label">Gebruikersnaam</label>
-            <input id="authUsername" class="field-input" minlength="2" placeholder="Bijv. lars_gron" />
+            <label class="field-label">Username</label>
+            <input id="authUsername" class="field-input" minlength="2" placeholder="Choose a username..." />
           </div>
           <div>
-            <label class="field-label">E-mailadres</label>
-            <input id="authEmail" type="email" class="field-input" required placeholder="naam@voorbeeld.nl" />
+            <label class="field-label">Email Address</label>
+            <input id="authEmail" type="email" class="field-input" required placeholder="you@example.com" />
           </div>
           <div>
-            <label class="field-label">Wachtwoord</label>
-            <input id="authPass" type="password" class="field-input" required minlength="6" placeholder="Minimaal 6 tekens" />
+            <label class="field-label">Password</label>
+            <input id="authPass" type="password" class="field-input" required minlength="6" placeholder="At least 6 characters" />
           </div>
+          <p id="authStatusMsg" style="color:#15803d; font-weight:700; font-size:12.5px; line-height:1.45;"></p>
           <p id="authError" style="color:#dc2626; font-weight:700; font-size:12.5px; line-height:1.45;"></p>
-          <button type="submit" id="authSubmitBtn" class="btn btn-green" style="font-size:14px; padding:9px;">Inloggen ›</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" id="authSubmitBtn" class="btn btn-green" style="flex:1; font-size:14px; padding:9px;">Log In &gt;&gt;</button>
+            <button type="button" id="resendBtn" class="btn" style="display:none;" onclick="resendVerificationEmail()">Resend Email</button>
+          </div>
         </form>
       </div>
     </div>
@@ -874,8 +845,8 @@
   <div class="modal-backdrop" id="postModal">
     <div class="modal-box">
       <div class="modal-header">
-        <span>Nieuwe Post Plaatsen</span>
-        <button class="btn" style="padding:3px 9px;" onclick="closeModal('postModal')">✕</button>
+        <span>Create New Post</span>
+        <button class="btn" style="padding:3px 9px;" onclick="closeModal('postModal')">X</button>
       </div>
       <form class="modal-body" onsubmit="submitPost(event)">
         <div>
@@ -883,18 +854,18 @@
           <select id="postSubforumSelect" class="field-input"></select>
         </div>
         <div>
-          <label class="field-label">Titel</label>
-          <input id="postTitleInput" class="field-input" required placeholder="Geef je post een duidelijke titel..." />
+          <label class="field-label">Title</label>
+          <input id="postTitleInput" class="field-input" required placeholder="Write a title..." />
         </div>
         <div>
-          <label class="field-label">Bericht (links zoals https://... worden automatisch klikbaar)</label>
-          <textarea id="postBodyInput" class="field-input" rows="4" required placeholder="Typ je bericht of deel een link..."></textarea>
+          <label class="field-label">Message (https:// links become clickable automatically)</label>
+          <textarea id="postBodyInput" class="field-input" rows="4" required placeholder="Write your post or share a link..."></textarea>
         </div>
         <div>
-          <label class="field-label">Media uploaden (afbeelding, audio of video)</label>
+          <label class="field-label">Upload Media (Image, Audio, or Video)</label>
           <input id="postMediaFile" type="file" accept="image/*,audio/*,video/*" class="field-input" />
         </div>
-        <button type="submit" class="btn btn-green" style="font-size:14px; padding:9px;">Plaatsen</button>
+        <button type="submit" class="btn btn-green" style="font-size:14px; padding:9px;">Publish Post</button>
       </form>
     </div>
   </div>
@@ -903,19 +874,19 @@
   <div class="modal-backdrop" id="subforumModal">
     <div class="modal-box">
       <div class="modal-header">
-        <span>Nieuw Subforum Maken</span>
-        <button class="btn" style="padding:3px 9px;" onclick="closeModal('subforumModal')">✕</button>
+        <span>Create New Subforum</span>
+        <button class="btn" style="padding:3px 9px;" onclick="closeModal('subforumModal')">X</button>
       </div>
       <form class="modal-body" onsubmit="submitSubforum(event)">
         <div>
-          <label class="field-label">Naam van subforum</label>
-          <input id="sfNameInput" class="field-input" required placeholder="Bijv. Muziek, Boeken, Gaming..." />
+          <label class="field-label">Subforum Name</label>
+          <input id="sfNameInput" class="field-input" required placeholder="e.g. Music, Books, Retro..." />
         </div>
         <div>
-          <label class="field-label">Korte omschrijving</label>
-          <textarea id="sfDescInput" class="field-input" rows="3" required placeholder="Waar gaat dit subforum over?"></textarea>
+          <label class="field-label">Description</label>
+          <textarea id="sfDescInput" class="field-input" rows="3" required placeholder="What is this subforum about?"></textarea>
         </div>
-        <button type="submit" class="btn btn-green" style="font-size:14px; padding:9px;">Aanmaken</button>
+        <button type="submit" class="btn btn-green" style="font-size:14px; padding:9px;">Create Subforum</button>
       </form>
     </div>
   </div>
@@ -924,8 +895,8 @@
   <div class="modal-backdrop" id="readMoreModal">
     <div class="modal-box" style="max-width:680px;">
       <div class="modal-header">
-        <span id="rmHeaderTitle">Post Bekijken</span>
-        <button class="btn" style="padding:3px 9px;" onclick="closeModal('readMoreModal')">✕</button>
+        <span id="rmHeaderTitle">Post Details</span>
+        <button class="btn" style="padding:3px 9px;" onclick="closeModal('readMoreModal')">X</button>
       </div>
       <div class="modal-body" id="rmBody"></div>
     </div>
@@ -935,7 +906,13 @@
     const SUPABASE_URL = 'https://jrvqpivbtvjmzmigfauj.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable__TiX0MUy0uccCwOIUYBnsQ_qsnptvdc';
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true
+      }
+    });
 
     let state = {
       sessionUser: null,
@@ -989,24 +966,70 @@
     function switchAuthTab(mode) {
       authMode = mode;
       document.getElementById('authError').textContent = '';
+      document.getElementById('authStatusMsg').textContent = '';
+      document.getElementById('resendBtn').style.display = 'none';
       document.getElementById('registerUserWrap').style.display = mode === 'register' ? 'block' : 'none';
       document.getElementById('tabLoginBtn').className = mode === 'login' ? 'btn btn-blue' : 'btn';
       document.getElementById('tabRegisterBtn').className = mode === 'register' ? 'btn btn-blue' : 'btn';
-      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Inloggen ›' : 'Account Aanmaken ›';
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Log In >>' : 'Send Verification Email >>';
     }
 
     function openAuthModal(reason = '') {
       document.getElementById('authReasonText').textContent = reason;
       document.getElementById('authError').textContent = '';
+      document.getElementById('authStatusMsg').textContent = '';
+      document.getElementById('resendBtn').style.display = 'none';
       document.getElementById('authModal').classList.add('open');
     }
 
     function requireLogin(reason) {
       if (!state.sessionUser) {
-        openAuthModal(reason || 'Log eerst in om deze functie te gebruiken.');
+        openAuthModal(reason || 'Log in with a verified account to use this feature.');
         return false;
       }
       return true;
+    }
+
+    async function handleEmailRedirectCallback() {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      const tokenHash = params.get('token_hash');
+      const type = params.get('type');
+
+      if (code) {
+        await sb.auth.exchangeCodeForSession(code);
+        window.history.replaceState({}, document.title, cleanUrl);
+      } else if (tokenHash && type) {
+        await sb.auth.verifyOtp({ token_hash: tokenHash, type });
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+
+    async function resendVerificationEmail() {
+      const email = document.getElementById('authEmail').value.trim();
+      const errEl = document.getElementById('authError');
+      const okEl = document.getElementById('authStatusMsg');
+      errEl.textContent = '';
+      okEl.textContent = '';
+
+      if (!email) {
+        errEl.textContent = 'Enter your email address first.';
+        return;
+      }
+
+      const redirectUrl = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: redirectUrl }
+      });
+
+      if (error) {
+        errEl.textContent = error.message;
+      } else {
+        okEl.textContent = 'Verification email sent. Check your inbox and spam folder.';
+      }
     }
 
     async function submitAuth(e) {
@@ -1015,44 +1038,46 @@
       const password = document.getElementById('authPass').value;
       const username = document.getElementById('authUsername').value.trim();
       const errEl = document.getElementById('authError');
+      const okEl = document.getElementById('authStatusMsg');
+      const resendBtn = document.getElementById('resendBtn');
       errEl.textContent = '';
+      okEl.textContent = '';
+      resendBtn.style.display = 'none';
+
+      const redirectUrl = window.location.origin + window.location.pathname;
 
       if (authMode === 'register') {
         const cleanUser = username.toLowerCase().replace(/[^a-z0-9_]/g, '') || email.split('@')[0];
         const { data, error } = await sb.auth.signUp({
           email,
           password,
-          options: { data: { username: cleanUser } }
+          options: {
+            emailRedirectTo: redirectUrl,
+            data: { username: cleanUser }
+          }
         });
 
         if (error) {
-          if (error.message.toLowerCase().includes('rate limit')) {
-            errEl.textContent = 'Supabase e-maillimiet bereikt. Zet "Confirm email" uit in Supabase (Authentication → Providers → Email) of maak de gebruiker aan via Authentication → Users → Add user.';
-          } else {
-            errEl.textContent = error.message;
-          }
+          errEl.textContent = error.message;
+          resendBtn.style.display = 'inline-block';
           return;
         }
 
-        if (data.session && data.user) {
+        if (data.user && !data.session) {
+          okEl.textContent = 'Verification email sent. Open the link in your email to activate your account.';
+          resendBtn.style.display = 'inline-block';
+        } else if (data.user) {
           await ensureProfileRow(data.user, cleanUser);
           closeModal('authModal');
           await syncAllData();
-          return;
-        }
-
-        const { data: tryLogin, error: loginErr } = await sb.auth.signInWithPassword({ email, password });
-        if (tryLogin?.session) {
-          await ensureProfileRow(tryLogin.user, cleanUser);
-          closeModal('authModal');
-          await syncAllData();
-        } else {
-          errEl.textContent = loginErr?.message || 'Account aangemaakt, maar e-mailbevestiging staat nog aan in Supabase. Zet "Confirm email" uit bij Email providers en log daarna in.';
         }
       } else {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) {
           errEl.textContent = error.message;
+          if (error.message.toLowerCase().includes('confirm')) {
+            resendBtn.style.display = 'inline-block';
+          }
           return;
         }
         await ensureProfileRow(data.user);
@@ -1157,15 +1182,14 @@
       return state.userMeta[id] || {
         pfp: '',
         banner: '',
-        bio: 'Lid van Public Quotum Chat',
-        status: 'Online op PQChat',
-        mood: 'Online'
+        bio: 'Member of Public Quotum Chat',
+        status: 'Online on PQChat'
       };
     }
 
     function navigate(view, extraId = null) {
       if (view === 'account' && !extraId) {
-        if (!requireLogin('Log in om je profiel te bewerken.')) return;
+        if (!requireLogin('Log in to edit your account and profile.')) return;
         viewedProfileId = state.sessionUser.id;
       }
       if (view === 'profile' && extraId) {
@@ -1214,13 +1238,13 @@
     async function saveStatusUpdate() {
       if (!requireLogin()) return;
       const val = document.getElementById('sidebarStatusInput').value.trim();
-      await saveProfileMeta({ status: val || 'Online op PQChat' });
+      await saveProfileMeta({ status: val || 'Online on PQChat' });
     }
 
     function openPostModal() {
-      if (!requireLogin('Log in om een post te plaatsen.')) return;
+      if (!requireLogin('Log in to create a post.')) return;
       const sel = document.getElementById('postSubforumSelect');
-      sel.innerHTML = `<option value="">Hoofdfeed (Home)</option>` +
+      sel.innerHTML = `<option value="">Main Home Feed</option>` +
         state.subforums.map(sf => `<option value="${sf.id}" ${selectedSubforumId === sf.id ? 'selected' : ''}>${escapeHtml(sf.name)}</option>`).join('');
       document.getElementById('postTitleInput').value = '';
       document.getElementById('postBodyInput').value = '';
@@ -1240,10 +1264,10 @@
           targetCommId = state.subforums[0].id;
         } else {
           const { data: created } = await sb.from('communities').insert({
-            slug: 'algemeen',
-            name: 'Algemeen',
-            tagline: 'Hoofdpagina van PQChat',
-            homepage_content: 'Welkom bij Public Quotum Chat!',
+            slug: 'general',
+            name: 'General',
+            tagline: 'Main community feed',
+            homepage_content: 'Welcome to Public Quotum Chat!',
             creator_id: state.sessionUser.id
           }).select().single();
           targetCommId = created?.id;
@@ -1282,7 +1306,7 @@
     }
 
     async function togglePostLike(postId) {
-      if (!requireLogin('Log in om posts te liken.')) return;
+      if (!requireLogin('Log in to like posts.')) return;
       const myId = state.sessionUser.id;
       const existing = state.reactions.find(r => r.target_type === 'post' && r.target_id === postId && r.actor_id === myId && r.reaction === 'like');
       if (existing) {
@@ -1303,7 +1327,7 @@
 
     async function submitPostComment(e, postId) {
       e.preventDefault();
-      if (!requireLogin('Log in om te reageren.')) return;
+      if (!requireLogin('Log in to reply to posts.')) return;
       const input = document.getElementById('rmCommentInput');
       const txt = input.value.trim();
       if (!txt) return;
@@ -1316,7 +1340,7 @@
     }
 
     function openSubforumModal() {
-      if (!requireLogin('Log in om een subforum aan te maken.')) return;
+      if (!requireLogin('Log in to create a subforum.')) return;
       document.getElementById('sfNameInput').value = '';
       document.getElementById('sfDescInput').value = '';
       document.getElementById('subforumModal').classList.add('open');
@@ -1343,7 +1367,7 @@
     }
 
     async function sendFriendRequest(targetId) {
-      if (!requireLogin('Log in om vrienden toe te voegen.')) return;
+      if (!requireLogin('Log in to add friends.')) return;
       await sb.from('global_messages').insert({
         user_id: state.sessionUser.id,
         content: `__FRIEND_REQ__:${state.sessionUser.id}:${targetId}`
@@ -1360,16 +1384,9 @@
       await syncAllData();
     }
 
-    function insertChatEmoji(inputId, emoji) {
-      const el = document.getElementById(inputId);
-      if (!el) return;
-      el.value = (el.value + ' ' + emoji).trim();
-      el.focus();
-    }
-
     async function sendPublicChat(e) {
       e.preventDefault();
-      if (!requireLogin('Log in om te chatten.')) return;
+      if (!requireLogin('Log in to post in the public chatbox.')) return;
       const input = document.getElementById('pubChatInput');
       const txt = input.value.trim();
       if (!txt) return;
@@ -1383,7 +1400,7 @@
 
     async function sendPrivateChat(e, otherId) {
       e.preventDefault();
-      if (!requireLogin('Log in om privé te chatten.')) return;
+      if (!requireLogin('Log in to send private messages.')) return;
       const input = document.getElementById('privChatInput');
       const txt = input.value.trim();
       if (!txt) return;
@@ -1398,7 +1415,7 @@
     function openReadMore(postId) {
       const post = state.posts.find(p => p.id === postId);
       if (!post) return;
-      const author = getUserById(post.user_id) || { username: 'Lid', created_at: post.created_at };
+      const author = getUserById(post.user_id) || { username: 'Member', created_at: post.created_at };
       const parsed = parsePostBody(post.body);
       const likesCount = state.reactions.filter(r => r.target_type === 'post' && r.target_id === post.id && r.reaction === 'like').length;
       const comments = state.commentsByPost[post.id] || [];
@@ -1417,26 +1434,26 @@
       document.getElementById('rmHeaderTitle').textContent = post.title;
       document.getElementById('rmBody').innerHTML = `
         <div style="display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-muted); border-bottom:1px solid var(--border-soft); padding-bottom:8px;">
-          <span>Door <strong style="color:var(--text-main); cursor:pointer;" onclick="closeModal('readMoreModal'); navigate('profile', '${author.id}')">${escapeHtml(author.username)}</strong> (lid sinds ${formatDateShort(author.created_at)})</span>
+          <span>By <strong style="color:var(--text-main); cursor:pointer;" onclick="closeModal('readMoreModal'); navigate('profile', '${author.id}')">${escapeHtml(author.username)}</strong> (member since ${formatDateShort(author.created_at)})</span>
           <span>${formatTime(post.created_at)} • ${formatDateShort(post.created_at)}</span>
         </div>
         <p style="font-size:14.5px; line-height:1.6; white-space:pre-line;">${linkifyHtml(parsed.text)}</p>
         ${mediaHtml}
         <div style="display:flex; gap:10px; align-items:center; padding-top:4px;">
-          <button class="btn btn-green" onclick="togglePostLike('${post.id}')">👍 Vind ik leuk (${likesCount})</button>
-          <span style="font-size:12.5px; color:var(--text-muted);">${comments.length} reacties</span>
+          <button class="btn btn-green" onclick="togglePostLike('${post.id}')">Like (${likesCount})</button>
+          <span style="font-size:12.5px; color:var(--text-muted);">${comments.length} Comments</span>
         </div>
         <div style="display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;">
-          ${comments.length === 0 ? '<em style="font-size:12.5px; color:var(--text-muted);">Nog geen reacties.</em>' : comments.map(c => {
-            const cu = getUserById(c.user_id) || { username: 'Lid' };
+          ${comments.length === 0 ? '<em style="font-size:12.5px; color:var(--text-muted);">No comments yet.</em>' : comments.map(c => {
+            const cu = getUserById(c.user_id) || { username: 'Member' };
             return `<div style="background:#f3f6fd; border:1px solid var(--border-soft); border-radius:8px; padding:7px 10px; font-size:13px;">
               <strong>${escapeHtml(cu.username)}</strong> <span style="color:var(--text-muted);">(${formatTime(c.created_at)})</span>: ${linkifyHtml(c.text)}
             </div>`;
           }).join('')}
         </div>
         <form onsubmit="submitPostComment(event, '${post.id}')" style="display:flex; gap:6px;">
-          <input id="rmCommentInput" class="field-input" placeholder="${state.sessionUser ? 'Schrijf een reactie...' : 'Log in om te reageren...'}" />
-          <button type="submit" class="btn btn-blue">Reageer</button>
+          <input id="rmCommentInput" class="field-input" placeholder="${state.sessionUser ? 'Write a comment...' : 'Log in to comment...'}" />
+          <button type="submit" class="btn btn-blue">Reply</button>
         </form>
       `;
       document.getElementById('readMoreModal').classList.add('open');
@@ -1461,7 +1478,7 @@
       if (state.subforums.length === 0) {
         container.innerHTML = `
           <div class="subforum-box" onclick="openSubforumModal()">
-            <div class="sf-title">+ Nieuw subforum maken</div>
+            <div class="sf-title">+ Create subforum</div>
             <div class="sf-meta"><span class="sf-online">Open</span><span>0 posts</span></div>
           </div>
         `;
@@ -1475,7 +1492,7 @@
             <div class="sf-title"># ${escapeHtml(sf.name)}</div>
             <div class="sf-meta">
               <span class="${idx % 2 === 0 ? 'sf-notif' : 'sf-online'}">${count} posts</span>
-              <span>Openen ›</span>
+              <span>Open &gt;</span>
             </div>
           </div>
         `;
@@ -1487,14 +1504,14 @@
       if (!state.sessionUser || !state.profile) {
         panel.innerHTML = `
           <div class="usp-top">
-            <span class="usp-username">Gast</span>
-            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="openAuthModal('Log in om je status in te stellen.')">Inloggen</button>
+            <span class="usp-username">Guest</span>
+            <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="openAuthModal('Log in to set your status.')">Log In</button>
           </div>
           <div class="usp-row">
-            <div class="usp-pfp" onclick="openAuthModal('Log in om je profielfoto te kiezen.')">PFP</div>
+            <div class="usp-pfp" onclick="openAuthModal('Log in to set your avatar.')">{pfp}</div>
             <div class="usp-right">
               <div class="usp-status-label">Status <span class="offline-dot"></span></div>
-              <textarea class="usp-status-box" readonly onclick="openAuthModal('Log in om je status in te stellen.')" placeholder="Log in om een status te zetten..."></textarea>
+              <textarea class="usp-status-box" readonly onclick="openAuthModal('Log in to set your status.')" placeholder="Log in to set status..."></textarea>
             </div>
           </div>
         `;
@@ -1505,22 +1522,22 @@
       panel.innerHTML = `
         <div class="usp-top">
           <span class="usp-username" style="cursor:pointer;" onclick="navigate('account')">@${escapeHtml(state.profile.username)}</span>
-          <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="saveStatusUpdate()">Opslaan</button>
+          <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="saveStatusUpdate()">Save</button>
         </div>
         <div class="usp-row">
-          <div class="usp-pfp" onclick="navigate('account')" title="Profiel bewerken">
-            ${meta.pfp ? `<img src="${meta.pfp}" />` : `PFP`}
+          <div class="usp-pfp" onclick="navigate('account')" title="Edit profile">
+            ${meta.pfp ? `<img src="${meta.pfp}" />` : `{pfp}`}
           </div>
           <div class="usp-right">
             <div class="usp-status-label">Status <span class="online-dot"></span></div>
-            <textarea id="sidebarStatusInput" class="usp-status-box" placeholder="Wat ben je aan het doen?">${escapeHtml(meta.status || '')}</textarea>
+            <textarea id="sidebarStatusInput" class="usp-status-box" placeholder="What are you doing?">${escapeHtml(meta.status || '')}</textarea>
           </div>
         </div>
       `;
     }
 
     function renderPostCard(post) {
-      const author = getUserById(post.user_id) || { username: 'Lid', created_at: post.created_at };
+      const author = getUserById(post.user_id) || { username: 'Member', created_at: post.created_at };
       const meta = getUserMeta(post.user_id);
       const sf = state.subforums.find(s => s.id === post.community_id);
       const parsed = parsePostBody(post.body);
@@ -1532,15 +1549,15 @@
         <article class="post-card">
           <div class="post-left">
             <div class="post-pfp" onclick="navigate('profile', '${author.id}')">
-              ${meta.pfp ? `<img src="${meta.pfp}" />` : `PFP`}
+              ${meta.pfp ? `<img src="${meta.pfp}" />` : `{pfp}`}
             </div>
-            <div class="read-more-bar" onclick="openReadMore('${post.id}')">Lees meer</div>
+            <div class="read-more-bar" onclick="openReadMore('${post.id}')">Read more</div>
           </div>
           <div class="post-right">
             <div class="post-meta-top">
               <div>
                 <div class="post-author" onclick="navigate('profile', '${author.id}')">${escapeHtml(author.username)}</div>
-                <div class="post-member-since">Lid sinds ${formatDateShort(author.created_at)}</div>
+                <div class="post-member-since">Member since: ${formatDateShort(author.created_at)}</div>
               </div>
               <div class="post-timestamps">
                 <div>${formatTime(post.created_at)}</div>
@@ -1551,9 +1568,9 @@
             <div class="post-excerpt">${linkifyHtml(excerpt)}</div>
             <div class="post-tags">
               ${sf ? `<span class="tag-pill" onclick="navigate('subforum_detail', '${sf.id}')"># ${escapeHtml(sf.name)}</span>` : ''}
-              ${parsed.mediaType ? `<span class="tag-pill">📎 ${escapeHtml(parsed.mediaType.split('/')[0])}</span>` : ''}
-              <button class="btn" style="padding:3px 9px; font-size:12px;" onclick="togglePostLike('${post.id}')">👍 ${likesCount}</button>
-              <button class="btn" style="padding:3px 9px; font-size:12px;" onclick="openReadMore('${post.id}')">💬 ${commentCount}</button>
+              ${parsed.mediaType ? `<span class="tag-pill">${escapeHtml(parsed.mediaType.split('/')[0])}</span>` : ''}
+              <button class="btn" style="padding:3px 9px; font-size:12px;" onclick="togglePostLike('${post.id}')">Likes (${likesCount})</button>
+              <button class="btn" style="padding:3px 9px; font-size:12px;" onclick="openReadMore('${post.id}')">Comments (${commentCount})</button>
             </div>
           </div>
         </article>
@@ -1563,33 +1580,33 @@
     function renderFriendsSection() {
       if (!state.sessionUser) {
         return `
-          <h2 class="friends-section-title">Wat je vrienden doen</h2>
-          <div class="empty-state">Log in om vrienden toe te voegen en hun live statusballonnen hier te zien.</div>
+          <h2 class="friends-section-title">What your friends are doing:</h2>
+          <div class="empty-state">Log in to add friends and view their status speech bubbles here.</div>
         `;
       }
 
       const myFriends = state.friends.map(id => getUserById(id)).filter(Boolean);
       if (myFriends.length === 0) {
         return `
-          <h2 class="friends-section-title">Wat je vrienden doen</h2>
-          <div class="empty-state">Je hebt nog geen vrienden toegevoegd. Ga naar <a style="color:var(--blue-mid); font-weight:700; cursor:pointer;" onclick="navigate('friends')">Vrienden</a> om leden uit te nodigen.</div>
+          <h2 class="friends-section-title">What your friends are doing:</h2>
+          <div class="empty-state">No friends added yet. Open <a style="color:var(--blue-mid); font-weight:700; cursor:pointer;" onclick="navigate('friends')">Friends</a> to send friend requests.</div>
         `;
       }
 
       return `
-        <h2 class="friends-section-title">Wat je vrienden doen</h2>
+        <h2 class="friends-section-title">What your friends are doing:</h2>
         <div class="friends-grid">
           ${myFriends.map(f => {
             const fMeta = getUserMeta(f.id);
             return `
               <div class="friend-card">
                 <div class="friend-pfp" onclick="navigate('profile', '${f.id}')">
-                  ${fMeta.pfp ? `<img src="${fMeta.pfp}" />` : `PFP`}
+                  ${fMeta.pfp ? `<img src="${fMeta.pfp}" />` : `{pfp}`}
                 </div>
                 <div class="friend-info">
-                  <div class="status-speech-bubble">${escapeHtml(fMeta.status || 'Online op PQChat')}</div>
+                  <div class="status-speech-bubble">${escapeHtml(fMeta.status || 'Online on PQChat')}</div>
                   <div class="friend-name" onclick="navigate('profile', '${f.id}')">${escapeHtml(f.username)}</div>
-                  <div class="friend-state">● Online</div>
+                  <div class="friend-state">online</div>
                 </div>
               </div>
             `;
@@ -1606,11 +1623,11 @@
 
       const quickLinksHtml = `
         <div class="quick-links-bar">
-          <span style="color:var(--text-muted); font-weight:700;">Snelle links:</span>
-          <a class="quick-link-chip" onclick="navigate('chat')">💬 Publieke &amp; Privé Chat</a>
-          <a class="quick-link-chip" onclick="navigate('community')">🌐 Subforums (${state.subforums.length})</a>
-          <a class="quick-link-chip" onclick="navigate('friends')">🤝 Vrienden (${state.friends.length})</a>
-          <a class="quick-link-chip" onclick="navigate('explore')">🧭 Alle Leden (${state.profiles.length})</a>
+          <span style="color:var(--text-muted); font-weight:700;">Quick links:</span>
+          <a class="quick-link-chip" onclick="navigate('chat')">Public &amp; Private Chat</a>
+          <a class="quick-link-chip" onclick="navigate('community')">Subforums (${state.subforums.length})</a>
+          <a class="quick-link-chip" onclick="navigate('friends')">Friends (${state.friends.length})</a>
+          <a class="quick-link-chip" onclick="navigate('explore')">All Members (${state.profiles.length})</a>
         </div>
       `;
 
@@ -1624,10 +1641,10 @@
 
         main.innerHTML = `
           <div class="welcome-header">
-            <h1 class="welcome-title">Welkom, ${state.profile ? escapeHtml(state.profile.username) : 'Gast'}!</h1>
+            <h1 class="welcome-title">Welcome, ${state.profile ? escapeHtml(state.profile.username) : 'Guest'}!</h1>
             <a class="whats-new-link" onclick="syncAllData()">
-              <span class="wn-top">↻ Verversen</span>
-              <span class="wn-sub">Laatste posts &amp; chats ophalen</span>
+              <span class="wn-top">Refresh</span>
+              <span class="wn-sub">Fetch latest posts &amp; chats</span>
             </a>
           </div>
 
@@ -1635,21 +1652,21 @@
 
           <div class="toolbar">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-green" onclick="openPostModal()">+ Nieuwe Post</button>
-              <button class="btn" onclick="openSubforumModal()">+ Nieuw Subforum</button>
-              <button class="btn" onclick="navigate('chat')">💬 Open Chatbox</button>
+              <button class="btn btn-green" onclick="openPostModal()">+ New Post</button>
+              <button class="btn" onclick="openSubforumModal()">+ New Subforum</button>
+              <button class="btn" onclick="navigate('chat')">Open Chatboxes</button>
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Sorteren:</span>
-              <button class="btn ${sortMode === 'algorithm' ? 'btn-blue' : ''}" onclick="sortMode='algorithm'; renderMain()">Slim</button>
-              <button class="btn ${sortMode === 'newest' ? 'btn-blue' : ''}" onclick="sortMode='newest'; renderMain()">Nieuwste</button>
-              <button class="btn ${sortMode === 'likes' ? 'btn-blue' : ''}" onclick="sortMode='likes'; renderMain()">Meest geliked</button>
+              <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Sort:</span>
+              <button class="btn ${sortMode === 'algorithm' ? 'btn-blue' : ''}" onclick="sortMode='algorithm'; renderMain()">Algorithm</button>
+              <button class="btn ${sortMode === 'newest' ? 'btn-blue' : ''}" onclick="sortMode='newest'; renderMain()">Newest</button>
+              <button class="btn ${sortMode === 'likes' ? 'btn-blue' : ''}" onclick="sortMode='likes'; renderMain()">Most Liked</button>
             </div>
           </div>
 
           <div class="post-list">
             ${sorted.length === 0
-              ? `<div class="empty-state">Nog geen posts gevonden. Klik op <strong>+ Nieuwe Post</strong> om iets te delen of een link te plaatsen!</div>`
+              ? `<div class="empty-state">No posts yet. Click <strong>+ New Post</strong> to publish a post or share a link.</div>`
               : sorted.map(renderPostCard).join('')
             }
           </div>
@@ -1663,19 +1680,19 @@
         main.innerHTML = `
           <div class="welcome-header">
             <h1 class="welcome-title">Subforums</h1>
-            <button class="btn btn-green" onclick="openSubforumModal()">+ Nieuw Subforum</button>
+            <button class="btn btn-green" onclick="openSubforumModal()">+ New Subforum</button>
           </div>
           ${quickLinksHtml}
           <div class="post-list">
             ${state.subforums.length === 0
-              ? `<div class="empty-state">Nog geen subforums aangemaakt.</div>`
+              ? `<div class="empty-state">No subforums created yet.</div>`
               : state.subforums.map(sf => `
                 <div style="background:linear-gradient(180deg,#fff,#f5f7fd); border:1px solid var(--border-soft); border-radius:12px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; box-shadow:var(--card-shadow);">
                   <div>
                     <div style="font-size:18px; font-weight:700; cursor:pointer; color:var(--blue-deep);" onclick="navigate('subforum_detail', '${sf.id}')"># ${escapeHtml(sf.name)}</div>
                     <p style="margin-top:4px; color:var(--text-muted); font-size:13.5px;">${linkifyHtml(sf.tagline)}</p>
                   </div>
-                  <button class="btn btn-green" onclick="navigate('subforum_detail', '${sf.id}')">Openen ›</button>
+                  <button class="btn btn-green" onclick="navigate('subforum_detail', '${sf.id}')">Open &gt;</button>
                 </div>
               `).join('')
             }
@@ -1690,7 +1707,7 @@
         const sfPosts = getSortedPosts(state.posts.filter(p => p.community_id === sf.id));
         main.innerHTML = `
           <div style="background:linear-gradient(180deg,#fff,#f5f7fd); border:1px solid var(--border-soft); border-radius:12px; padding:18px; margin-bottom:16px; box-shadow:var(--card-shadow);">
-            <button class="btn" onclick="navigate('community')" style="margin-bottom:10px;">‹ Terug naar Subforums</button>
+            <button class="btn" onclick="navigate('community')" style="margin-bottom:10px;">&lt; Back to Subforums</button>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div>
                 <h1 class="welcome-title"># ${escapeHtml(sf.name)}</h1>
@@ -1700,7 +1717,7 @@
             </div>
           </div>
           <div class="post-list">
-            ${sfPosts.length === 0 ? `<div class="empty-state">Nog geen posts in dit subforum.</div>` : sfPosts.map(renderPostCard).join('')}
+            ${sfPosts.length === 0 ? `<div class="empty-state">No posts in this subforum yet.</div>` : sfPosts.map(renderPostCard).join('')}
           </div>
         `;
         return;
@@ -1708,7 +1725,7 @@
 
       if (currentView === 'friends') {
         if (!state.sessionUser) {
-          main.innerHTML = `<h1 class="welcome-title" style="margin-bottom:12px;">Vrienden</h1><div class="empty-state">Log in om vrienden toe te voegen.</div>`;
+          main.innerHTML = `<h1 class="welcome-title" style="margin-bottom:12px;">Friends</h1><div class="empty-state">Log in to add and view friends.</div>`;
           return;
         }
         const myId = state.sessionUser.id;
@@ -1716,29 +1733,29 @@
         const others = state.profiles.filter(u => u.id !== myId && !state.friends.includes(u.id));
 
         main.innerHTML = `
-          <h1 class="welcome-title" style="margin-bottom:14px;">Vrienden</h1>
+          <h1 class="welcome-title" style="margin-bottom:14px;">Friends</h1>
           ${quickLinksHtml}
           ${incoming.length > 0 ? `
             <div style="background:#fffbeb; border:1px solid var(--border-soft); border-radius:12px; padding:14px; margin-bottom:16px;">
-              <h3 style="margin-bottom:8px; font-size:15px;">Binnenkomende vriendschapsverzoeken</h3>
+              <h3 style="margin-bottom:8px; font-size:15px;">Friend Requests</h3>
               ${incoming.map(u => `
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid var(--border-soft);">
                   <strong>${escapeHtml(u.username)}</strong>
-                  <button class="btn btn-green" onclick="acceptFriendRequest('${u.id}')">Accepteren</button>
+                  <button class="btn btn-green" onclick="acceptFriendRequest('${u.id}')">Accept</button>
                 </div>
               `).join('')}
             </div>
           ` : ''}
-          <h3 style="margin-bottom:10px; font-size:15px;">Leden op PQChat</h3>
+          <h3 style="margin-bottom:10px; font-size:15px;">Members on PQChat</h3>
           <div class="post-list">
             ${others.length === 0
-              ? `<div class="empty-state">Er zijn nog geen andere leden geregistreerd.</div>`
+              ? `<div class="empty-state">No other registered members yet.</div>`
               : others.map(u => `
                 <div style="background:#fff; border:1px solid var(--border-soft); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; box-shadow:var(--card-shadow);">
                   <strong style="cursor:pointer; color:var(--blue-deep);" onclick="navigate('profile', '${u.id}')">${escapeHtml(u.username)}</strong>
                   <div style="display:flex; gap:8px;">
-                    <button class="btn" onclick="navigate('profile', '${u.id}')">Profiel</button>
-                    <button class="btn btn-green" onclick="sendFriendRequest('${u.id}')">+ Vriend toevoegen</button>
+                    <button class="btn" onclick="navigate('profile', '${u.id}')">Profile</button>
+                    <button class="btn btn-green" onclick="sendFriendRequest('${u.id}')">+ Add Friend</button>
                   </div>
                 </div>
               `).join('')
@@ -1761,7 +1778,7 @@
             ${tMeta.banner ? `<img src="${tMeta.banner}" />` : ''}
             ${isOwner ? `
               <label class="btn" style="position:absolute; right:12px; bottom:12px; font-size:12px;">
-                📷 Banner wijzigen
+                Change Banner
                 <input type="file" accept="image/*" style="display:none;" onchange="uploadProfileImage('banner', this)" />
               </label>
             ` : ''}
@@ -1769,37 +1786,37 @@
           <div class="profile-header-card">
             <div style="display:flex; gap:16px; align-items:center;">
               <div class="profile-avatar-lg">
-                ${tMeta.pfp ? `<img src="${tMeta.pfp}" />` : `PFP`}
+                ${tMeta.pfp ? `<img src="${tMeta.pfp}" />` : `{pfp}`}
               </div>
               <div>
                 <h1 style="font-size:24px; font-family:Georgia,serif;">${escapeHtml(target.username)}</h1>
-                <div style="font-size:12.5px; color:var(--text-muted);">Lid sinds ${formatDateShort(target.created_at)} • Status: ${escapeHtml(tMeta.status || 'Online')}</div>
+                <div style="font-size:12.5px; color:var(--text-muted);">Member since: ${formatDateShort(target.created_at)} • Status: ${escapeHtml(tMeta.status || 'Online')}</div>
                 <div style="margin-top:5px; font-size:13.5px;">${linkifyHtml(tMeta.bio || '')}</div>
               </div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               ${isOwner ? `
                 <label class="btn">
-                  🖼️ Profielfoto
+                  Upload {pfp}
                   <input type="file" accept="image/*" style="display:none;" onchange="uploadProfileImage('pfp', this)" />
                 </label>
-                <button class="btn" onclick="logoutUser()">Uitloggen</button>
+                <button class="btn" onclick="logoutUser()">Log Out</button>
               ` : `
-                <button class="btn" onclick="activePrivateChatUserId='${target.id}'; navigate('chat')">💬 Privébericht</button>
-                <button class="btn btn-green" onclick="sendFriendRequest('${target.id}')">+ Vriend</button>
+                <button class="btn" onclick="activePrivateChatUserId='${target.id}'; navigate('chat')">Private Message</button>
+                <button class="btn btn-green" onclick="sendFriendRequest('${target.id}')">+ Add Friend</button>
               `}
             </div>
           </div>
 
           ${isOwner ? `
             <div style="background:#fff; border:1px solid var(--border-soft); border-radius:10px; padding:12px; margin-bottom:14px; display:flex; gap:8px; box-shadow:var(--card-shadow);">
-              <input id="bioField" class="field-input" value="${escapeHtml(tMeta.bio || '')}" placeholder="Schrijf iets over jezelf (mag ook een link bevatten)..." />
-              <button class="btn btn-blue" onclick="saveProfileMeta({ bio: document.getElementById('bioField').value })">Bio opslaan</button>
+              <input id="bioField" class="field-input" value="${escapeHtml(tMeta.bio || '')}" placeholder="Write your profile bio..." />
+              <button class="btn btn-blue" onclick="saveProfileMeta({ bio: document.getElementById('bioField').value })">Save Bio</button>
             </div>
           ` : ''}
 
           <div class="post-list">
-            ${userPosts.length === 0 ? `<div class="empty-state">Dit lid heeft nog geen posts geplaatst.</div>` : userPosts.map(renderPostCard).join('')}
+            ${userPosts.length === 0 ? `<div class="empty-state">No posts by this member yet.</div>` : userPosts.map(renderPostCard).join('')}
           </div>
         `;
         return;
@@ -1807,21 +1824,21 @@
 
       if (currentView === 'explore') {
         main.innerHTML = `
-          <h1 class="welcome-title" style="margin-bottom:12px;">Leden &amp; Snelle Links</h1>
+          <h1 class="welcome-title" style="margin-bottom:12px;">Explore &amp; Quick Links</h1>
           ${quickLinksHtml}
           <div class="post-list">
             ${state.profiles.length === 0
-              ? `<div class="empty-state">Nog geen leden geregistreerd.</div>`
+              ? `<div class="empty-state">No registered members yet.</div>`
               : state.profiles.map(u => {
                 const uMeta = getUserMeta(u.id);
                 return `
                   <div style="background:#fff; border:1px solid var(--border-soft); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; box-shadow:var(--card-shadow);">
                     <div>
                       <strong style="font-size:15px;">${escapeHtml(u.username)}</strong>
-                      <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(uMeta.status || 'Online op PQChat')}</div>
+                      <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(uMeta.status || 'Online on PQChat')}</div>
                     </div>
                     <div style="display:flex; gap:8px;">
-                      <button class="btn" onclick="navigate('profile', '${u.id}')">Profiel</button>
+                      <button class="btn" onclick="navigate('profile', '${u.id}')">Profile</button>
                       ${state.sessionUser && state.sessionUser.id !== u.id ? `<button class="btn btn-blue" onclick="activePrivateChatUserId='${u.id}'; navigate('chat')">Chat</button>` : ''}
                     </div>
                   </div>
@@ -1835,12 +1852,12 @@
 
       if (currentView === 'news') {
         main.innerHTML = `
-          <h1 class="welcome-title" style="margin-bottom:12px;">PQC Updates</h1>
+          <h1 class="welcome-title" style="margin-bottom:12px;">PQC News</h1>
           ${quickLinksHtml}
           <div style="background:#fff; border:1px solid var(--border-soft); border-radius:12px; padding:18px; line-height:1.6; box-shadow:var(--card-shadow);">
-            <p style="font-weight:700; margin-bottom:6px;">Nieuw in deze versie van PQChat:</p>
+            <p style="font-weight:700; margin-bottom:6px;">Public Quotum Chat Update:</p>
             <p style="color:var(--text-muted); font-size:14px;">
-              Rustigere leesbare lettertypes, vernieuwde zijknoppen, automatische klikbare links in posts &amp; chats, emoji-snelknoppen, reacties onder posts en snelle navigatie tussen subforums, vrienden en profielen.
+              Email verification flow, custom SMTP support, clickable links in posts and chats, post comments, friend status bubbles, and profile banners/avatars are active.
             </p>
           </div>
         `;
@@ -1866,56 +1883,48 @@
             })
           : [];
 
-        const emojis = ['👍', '😂', '🔥', '❤️', '🎵', '✨'];
-
         main.innerHTML = `
           <h1 class="welcome-title" style="margin-bottom:12px;">Chatboxes</h1>
           ${quickLinksHtml}
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px;">
             <div>
-              <h3 style="margin-bottom:8px; font-size:15px;">Publieke Chat</h3>
+              <h3 style="margin-bottom:8px; font-size:15px;">Public Chatbox</h3>
               <div class="chat-box-container">
                 <div class="chat-messages">
-                  ${publicMsgs.length === 0 ? `<em style="color:var(--text-muted);">Nog geen berichten in de publieke chat.</em>` : publicMsgs.map(m => {
-                    const au = getUserById(m.user_id) || { username: 'Lid' };
+                  ${publicMsgs.length === 0 ? `<em style="color:var(--text-muted);">No public messages yet.</em>` : publicMsgs.map(m => {
+                    const au = getUserById(m.user_id) || { username: 'Member' };
                     return `<div class="chat-msg"><strong>${escapeHtml(au.username)}</strong> <span style="font-size:11px; color:var(--text-muted);">(${formatTime(m.created_at)})</span>: ${linkifyHtml(m.content)}</div>`;
                   }).join('')}
                 </div>
-                <div class="emoji-bar">
-                  ${emojis.map(em => `<button type="button" class="emoji-btn" onclick="insertChatEmoji('pubChatInput', '${em}')">${em}</button>`).join('')}
-                </div>
                 <form class="chat-form" onsubmit="sendPublicChat(event)">
-                  <input id="pubChatInput" placeholder="${state.sessionUser ? 'Stuur een bericht of link...' : 'Log in om te chatten...'}" />
-                  <button type="submit" class="btn btn-green" style="border-radius:0;">Verstuur</button>
+                  <input id="pubChatInput" placeholder="${state.sessionUser ? 'Send a message or link...' : 'Log in to chat...'}" />
+                  <button type="submit" class="btn btn-green" style="border-radius:0;">Send</button>
                 </form>
               </div>
             </div>
 
             <div>
-              <h3 style="margin-bottom:8px; font-size:15px;">Privéchat</h3>
-              ${!state.sessionUser ? `<div class="empty-state">Log in om privéberichten te sturen.</div>` : `
+              <h3 style="margin-bottom:8px; font-size:15px;">Private Chatbox</h3>
+              ${!state.sessionUser ? `<div class="empty-state">Log in to send private messages to friends.</div>` : `
                 <select class="field-input" style="margin-bottom:8px;" onchange="activePrivateChatUserId=this.value; renderMain()">
-                  <option value="">-- Kies een vriend --</option>
+                  <option value="">-- Select Friend --</option>
                   ${myFriends.map(f => `<option value="${f.id}" ${activePrivateChatUserId === f.id ? 'selected' : ''}>${escapeHtml(f.username)}</option>`).join('')}
                 </select>
                 ${activePrivateChatUserId ? `
-                  <div class="chat-box-container" style="height:348px;">
+                  <div class="chat-box-container" style="height:386px;">
                     <div class="chat-messages">
                       ${dmMsgs.map(m => {
-                        const au = getUserById(m.user_id) || { username: 'Lid' };
+                        const au = getUserById(m.user_id) || { username: 'Member' };
                         const bodyText = String(m.content).split(':').slice(2).join(':');
                         return `<div class="chat-msg"><strong>${escapeHtml(au.username)}</strong>: ${linkifyHtml(bodyText)}</div>`;
                       }).join('')}
                     </div>
-                    <div class="emoji-bar">
-                      ${emojis.map(em => `<button type="button" class="emoji-btn" onclick="insertChatEmoji('privChatInput', '${em}')">${em}</button>`).join('')}
-                    </div>
                     <form class="chat-form" onsubmit="sendPrivateChat(event, '${activePrivateChatUserId}')">
-                      <input id="privChatInput" placeholder="Stuur een privébericht..." />
-                      <button type="submit" class="btn btn-blue" style="border-radius:0;">Verstuur</button>
+                      <input id="privChatInput" placeholder="Write a private message..." />
+                      <button type="submit" class="btn btn-blue" style="border-radius:0;">Send</button>
                     </form>
                   </div>
-                ` : `<div class="empty-state">Selecteer hierboven een vriend om privé te chatten.</div>`}
+                ` : `<div class="empty-state">Select a friend above to start a private chat.</div>`}
               `}
             </div>
           </div>
@@ -1924,20 +1933,20 @@
     }
 
     function renderAll() {
-      document.getElementById('usersOnlineBadge').textContent = `${state.profiles.length} leden`;
+      document.getElementById('usersOnlineBadge').textContent = `${state.profiles.length} members`;
       const topBtn = document.getElementById('topAuthBtn');
       if (state.sessionUser && state.profile) {
-        topBtn.textContent = `@${state.profile.username} (Uitloggen)`;
+        topBtn.textContent = `@${state.profile.username} (Log Out)`;
         topBtn.onclick = logoutUser;
       } else {
-        topBtn.textContent = 'Inloggen / Registreren';
-        topBtn.onclick = () => openAuthModal('Log in of maak direct een account aan.');
+        topBtn.textContent = 'Log In / Sign Up';
+        topBtn.onclick = () => openAuthModal('Log in or sign up with email verification.');
       }
 
       const badge = document.getElementById('friendReqBadge');
       badge.innerHTML = state.incomingRequests.length > 0
         ? `<span style="background:#ef4444; color:#fff; font-size:11px; padding:1px 7px; border-radius:999px;">${state.incomingRequests.length}</span>`
-        : '›';
+        : '&gt;';
 
       renderSidebarSubforums();
       renderUserStatusPanel();
@@ -1948,7 +1957,10 @@
       syncAllData();
     });
 
-    syncAllData();
+    (async () => {
+      await handleEmailRedirectCallback();
+      await syncAllData();
+    })();
   </script>
 </body>
 </html>

@@ -3,393 +3,1912 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PQchat — Global Chat, Communities & Media Archive</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>PQChat — Public Quotum Chat</title>
+  <style>
+    :root {
+      --blue-header: #5c85f5;
+      --blue-nav: #0044ff;
+      --blue-status-bg: #8ba4f9;
+      --blue-bubble: #0044cc;
+      --green-btn: #009919;
+      --green-online: #00d91a;
+      --red-logo: #f50000;
+      --border-dark: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #111;
+      min-height: 100vh;
+      /* Nostalgic dithered grey pattern modernized */
+      background-color: #c8c8c8;
+      background-image:
+        radial-gradient(#9f9f9f 1px, transparent 1px),
+        radial-gradient(#dfdfdf 1px, #c8c8c8 1px);
+      background-size: 4px 4px;
+      background-position: 0 0, 2px 2px;
+    }
+
+    /* Dithered Blue Top Texture */
+    .blue-dither {
+      background-color: #6b93f8;
+      background-image:
+        radial-gradient(#4c75e6 1px, transparent 1px),
+        radial-gradient(#8eb0ff 1px, #6b93f8 1px);
+      background-size: 4px 4px;
+      background-position: 0 0, 2px 2px;
+    }
+
+    /* Layout Grid matching Paint.net V1 */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      grid-template-rows: 74px 1fr;
+      min-height: 100vh;
+    }
+
+    /* TOP LEFT LOGO */
+    .brand-box {
+      border-right: 2px solid var(--border-dark);
+      border-bottom: 2px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand-pqc {
+      color: var(--red-logo);
+      font-size: 44px;
+      font-weight: normal;
+      letter-spacing: -1px;
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.25);
+    }
+    .brand-hat {
+      color: #0026cc;
+      font-size: 28px;
+      margin-left: 2px;
+      margin-top: 8px;
+    }
+
+    /* TOP RIGHT BAR */
+    .top-bar {
+      border-bottom: 2px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 470px;
+      height: 36px;
+      background: #ffffff;
+      border: 2px solid var(--border-dark);
+      padding: 0 12px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 16px;
+      color: #111;
+      outline: none;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.18);
+    }
+    .search-input::placeholder {
+      color: #222;
+    }
+
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .online-badge {
+      background: var(--green-online);
+      border: 2px solid var(--border-dark);
+      color: #ffffff;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 8px 14px;
+      text-shadow: 1px 1px 0 #006600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .auth-pill {
+      background: #ffffff;
+      border: 2px solid var(--border-dark);
+      padding: 7px 12px;
+      font-family: Georgia, serif;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .auth-pill:hover {
+      background: #eef3ff;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      border-right: 2px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      background: var(--blue-status-bg);
+    }
+
+    .nav-menu {
+      background: var(--blue-nav);
+      border-bottom: 2px solid var(--border-dark);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      color: #ffffff;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 18px;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateX(3px);
+    }
+
+    .sidebar-subforums {
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subforum-box {
+      background: #ffffff;
+      border: 2px solid var(--border-dark);
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .subforum-box:hover {
+      background: #f0f5ff;
+    }
+    .subforum-box .sf-title {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 17px;
+      color: #111;
+    }
+    .subforum-box .sf-notif {
+      text-align: center;
+      color: #e60000;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .subforum-box .sf-online {
+      text-align: center;
+      color: #00b31e;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    /* BOTTOM LEFT USER STATUS WIDGET */
+    .user-status-panel {
+      margin-top: auto;
+      padding: 12px 8px 14px 8px;
+      border-top: 1px solid rgba(0,0,0,0.2);
+    }
+    .usp-username {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 17px;
+      margin-bottom: 4px;
+      color: #111;
+    }
+    .usp-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .usp-pfp {
+      width: 64px;
+      height: 64px;
+      background: #ffffff;
+      border: 2px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 15px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .usp-pfp img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .usp-right {
+      flex: 1;
+      min-width: 0;
+    }
+    .usp-status-label {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .online-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #00e619;
+      border: 1px solid #005500;
+      display: inline-block;
+    }
+    .offline-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #888;
+      border: 1px solid #333;
+      display: inline-block;
+    }
+    .usp-status-box {
+      background: #3b5bdb;
+      border: 2px solid var(--border-dark);
+      color: #111;
+      padding: 6px 8px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 13px;
+      width: 100%;
+      min-height: 44px;
+      resize: none;
+      outline: none;
+    }
+    .usp-status-box::placeholder {
+      color: #dce4ff;
+    }
+
+    /* MAIN CONTENT AREA */
+    .main-area {
+      padding: 14px 22px 40px 18px;
+      max-width: 1120px;
+    }
+
+    .welcome-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .welcome-title {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 36px;
+      line-height: 1.1;
+      color: #111;
+    }
+    .whats-new-link {
+      text-align: right;
+      cursor: pointer;
+      color: #1c45e6;
+      text-decoration: none;
+    }
+    .whats-new-link:hover .wn-top {
+      text-decoration: underline;
+    }
+    .wn-top {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 18px;
+      display: block;
+    }
+    .wn-sub {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 12px;
+      display: block;
+    }
+
+    /* ACTION TOOLBAR */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #efefef;
+      border: 2px solid var(--border-dark);
+      padding: 8px 12px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      font-family: Georgia, serif;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 6px 12px;
+      border: 2px solid var(--border-dark);
+      background: #ffffff;
+      color: #111;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #e6eeff;
+    }
+    .btn-green {
+      background: var(--green-btn);
+      color: #ffffff;
+      font-style: italic;
+    }
+    .btn-green:hover {
+      background: #00b31e;
+    }
+    .btn-blue {
+      background: var(--blue-nav);
+      color: #ffffff;
+    }
+    .btn-blue:hover {
+      background: #1a57ff;
+    }
+
+    /* FEED POST CARD (Exact Paint.net Layout!) */
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .post-card {
+      display: grid;
+      grid-template-columns: 122px 1fr;
+      background: #ffffff;
+      border: 2px solid var(--border-dark);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+    }
+
+    .post-left {
+      border-right: 2px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fafafa;
+    }
+
+    .post-pfp {
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 22px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .post-pfp img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .read-more-bar {
+      background: var(--green-btn);
+      border-top: 2px solid var(--border-dark);
+      color: #ffffff;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 15px;
+      text-align: center;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+    .read-more-bar:hover {
+      background: #00b31e;
+    }
+
+    .post-right {
+      padding: 8px 14px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .post-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .post-author {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 21px;
+      color: #111;
+      cursor: pointer;
+    }
+    .post-author:hover {
+      text-decoration: underline;
+      color: #0044ff;
+    }
+
+    .post-member-since {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 12px;
+      color: #222;
+    }
+
+    .post-timestamps {
+      text-align: right;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 12px;
+      line-height: 1.25;
+      color: #111;
+    }
+
+    .post-title {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 28px;
+      margin-top: 8px;
+      color: #111;
+      cursor: pointer;
+      word-break: break-word;
+    }
+    .post-title:hover {
+      color: #0044ff;
+    }
+
+    .post-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      font-family: Arial, sans-serif;
+    }
+    .tag-pill {
+      background: #eef2ff;
+      border: 1px solid #8ba4f9;
+      padding: 2px 7px;
+      font-weight: bold;
+      color: #0033cc;
+      cursor: pointer;
+    }
+
+    /* WHAT YOUR FRIENDS ARE DOING SECTION */
+    .friends-section-title {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 32px;
+      margin: 22px 0 12px 0;
+      color: #111;
+    }
+
+    .friends-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .friend-card {
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      background: #ffffff;
+      border: 2px solid var(--border-dark);
+      min-height: 98px;
+      position: relative;
+      margin-top: 14px;
+    }
+
+    .friend-pfp {
+      border-right: 2px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 20px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .friend-pfp img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .friend-info {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Speech Bubble matching Paint.net! */
+    .status-speech-bubble {
+      position: absolute;
+      top: -18px;
+      left: 16px;
+      right: 10px;
+      background: var(--blue-bubble);
+      border: 2px solid var(--border-dark);
+      color: #111;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 3px 10px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 1px 1px 0 rgba(0,0,0,0.25);
+    }
+    .status-speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      bottom: -8px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid var(--border-dark);
+      border-left: 12px solid transparent;
+    }
+    .status-speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: -8px;
+      bottom: -5px;
+      width: 0;
+      height: 0;
+      border-top: 6px solid var(--blue-bubble);
+      border-left: 10px solid transparent;
+    }
+
+    .friend-last-online {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #111;
+    }
+    .friend-name {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 21px;
+      cursor: pointer;
+    }
+    .friend-name:hover {
+      text-decoration: underline;
+    }
+    .friend-state {
+      font-style: italic;
+      font-weight: bold;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    /* FACEBOOK-STYLE PROFILE & MODALS */
+    .profile-banner {
+      height: 190px;
+      background: linear-gradient(135deg, #0044ff, #5c85f5);
+      border: 2px solid var(--border-dark);
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-header-card {
+      background: #ffffff;
+      border: 2px solid var(--border-dark);
+      border-top: none;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .profile-avatar-lg {
+      width: 96px;
+      height: 96px;
+      border: 3px solid var(--border-dark);
+      background: #fff;
+      margin-top: -54px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-style: italic;
+      overflow: hidden;
+    }
+    .profile-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* CHATBOXES (PUBLIC & PRIVATE) */
+    .chat-box-container {
+      background: #ffffff;
+      border: 2px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      height: 440px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f9faff;
+    }
+    .chat-msg {
+      border: 1px solid #ccc;
+      background: #fff;
+      padding: 6px 10px;
+    }
+    .chat-form {
+      display: flex;
+      border-top: 2px solid var(--border-dark);
+    }
+    .chat-form input {
+      flex: 1;
+      border: none;
+      padding: 10px 12px;
+      font-family: Georgia, serif;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* MODAL OVERLAY */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: #ffffff;
+      border: 3px solid var(--border-dark);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 6px 6px 0 #111;
+    }
+    .modal-header {
+      background: var(--blue-nav);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-dark);
+    }
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .field-label {
+      font-weight: bold;
+      font-size: 13px;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .field-input {
+      width: 100%;
+      border: 2px solid var(--border-dark);
+      padding: 8px 10px;
+      font-family: Georgia, serif;
+      font-size: 14px;
+    }
+
+    .empty-state {
+      background: #ffffff;
+      border: 2px dashed var(--border-dark);
+      padding: 28px 20px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    @media (max-width: 820px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr;
+      }
+      .brand-box {
+        border-right: none;
+        padding: 8px 14px;
+      }
+      .sidebar {
+        border-right: none;
+        border-bottom: 2px solid var(--border-dark);
+      }
+    }
+  </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 antialiased min-h-screen">
+<body>
 
-  <header class="sticky top-0 z-30 flex items-center justify-between border-b border-zinc-800 bg-zinc-950/90 px-6 py-3.5 backdrop-blur">
-    <div class="flex items-center gap-3">
-      <button onclick="openWall()" class="flex items-center gap-2 text-xl font-black tracking-tight">
-        <span class="rounded-lg bg-indigo-600 px-2 py-0.5 text-white">PQ</span>
-        <span>chat</span>
-      </button>
-      <span class="hidden rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs text-zinc-400 sm:inline-block">
-        Global Chat • Community Wall • Media Archive
-      </span>
+  <div class="app-shell">
+    <!-- TOP LEFT: PQC hat -->
+    <div class="brand-box blue-dither" onclick="navigate('home')">
+      <span class="brand-pqc">PQC</span><span class="brand-hat">hat</span>
     </div>
-    <div id="authArea" class="flex items-center gap-3"></div>
-  </header>
 
-  <main class="mx-auto grid max-w-[1500px] grid-cols-1 gap-6 p-4 lg:grid-cols-12 lg:p-6">
-
-    <section class="flex h-[82vh] flex-col rounded-2xl border border-zinc-800 bg-zinc-900/60 lg:col-span-4">
-      <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
-        <span class="font-bold">💬 Global Chatbox</span>
-        <span class="flex items-center gap-1.5 text-xs text-emerald-400">
-          <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-400"></span> Live
-        </span>
-      </div>
-
-      <div id="chatFeed" class="flex-1 space-y-3 overflow-y-auto p-4"></div>
-
-      <form onsubmit="sendChat(event)" class="border-t border-zinc-800 p-3">
-        <div id="chatInputArea"></div>
-      </form>
-    </section>
-
-    <section class="space-y-6 lg:col-span-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-        <div id="filterBar" class="flex flex-wrap gap-2"></div>
-        <button onclick="openNewCommunityModal()" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">
-          + Create Community
+    <!-- TOP RIGHT: Search & Users Online -->
+    <header class="top-bar blue-dither">
+      <input
+        id="globalSearch"
+        type="text"
+        class="search-input"
+        placeholder="Search Public Quotum Chat . . ."
+        oninput="handleSearch(this.value)"
+      />
+      <div class="top-right-controls">
+        <div id="usersOnlineBadge" class="online-badge" onclick="navigate('explore')">0 users online</div>
+        <button id="topAuthBtn" class="auth-pill" onclick="openAuthModal('Sign in or create an account to interact.')">
+          Log In / Sign Up
         </button>
       </div>
+    </header>
 
-      <div id="mainContent"></div>
-    </section>
-  </main>
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <nav class="nav-menu">
+        <a class="nav-item" id="nav-home" onclick="navigate('home')"><span>&gt; Home</span></a>
+        <a class="nav-item" id="nav-community" onclick="navigate('community')"><span>&gt; Community</span></a>
+        <a class="nav-item" id="nav-friends" onclick="navigate('friends')"><span>&gt; Friends</span><span id="friendReqBadge"></span></a>
+        <a class="nav-item" id="nav-account" onclick="navigate('account')"><span>&gt; Account</span></a>
+        <a class="nav-item" id="nav-news" onclick="navigate('news')"><span>&gt; PQC News</span></a>
+        <a class="nav-item" id="nav-explore" onclick="navigate('explore')"><span>&gt; Explore</span></a>
+        <a class="nav-item" id="nav-chat" onclick="navigate('chat')"><span>&gt; Chatboxes</span></a>
+      </nav>
 
-  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <form onsubmit="handleLogin(event)" class="w-full max-w-md space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-      <h2 class="text-xl font-bold">Join PQchat</h2>
-      <p id="authReason" class="text-xs text-indigo-400"></p>
-      <p class="text-xs text-zinc-400">Guests can browse, like, and react freely. Pick a username to chat globally, create communities, and post media.</p>
-      <input id="usernameInput" required minlength="3" placeholder="Choose a username (e.g. lars)" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm" />
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('authModal')" class="rounded-xl px-4 py-2 text-xs text-zinc-400 hover:bg-zinc-800">Cancel</button>
-        <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Continue</button>
-      </div>
-    </form>
+      <!-- SUBFORUM BOXES FROM DESIGN -->
+      <div class="sidebar-subforums" id="sidebarSubforums"></div>
+
+      <!-- BOTTOM LEFT USER STATUS BOX -->
+      <div class="user-status-panel" id="userStatusPanel"></div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area" id="mainView"></main>
   </div>
 
-  <div id="commModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <form onsubmit="createCommunity(event)" class="w-full max-w-lg space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-      <h2 class="text-lg font-bold">Create a Free Community</h2>
-      <input id="commName" required placeholder="Community Name (e.g. Synth Archives)" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm" />
-      <input id="commTag" required placeholder="Short Tagline" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm" />
-      <textarea id="commHome" required rows="4" placeholder="Custom Homepage Intro / Rules / Pinned Info..." class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm"></textarea>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('commModal')" class="rounded-xl px-4 py-2 text-xs text-zinc-400 hover:bg-zinc-800">Cancel</button>
-        <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">Launch</button>
+  <!-- MODAL: AUTH (LOGIN / REGISTER WITH PASSWORD) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Public Quotum Chat — Account Access</span>
+        <button class="btn" onclick="closeModal('authModal')">X</button>
       </div>
-    </form>
+      <div class="modal-body">
+        <p id="authReasonText" style="color:#0044ff; font-weight:bold; font-style:italic;"></p>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-blue" id="tabLoginBtn" onclick="switchAuthTab('login')">Log In</button>
+          <button type="button" class="btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
+        </div>
+
+        <form id="authForm" onsubmit="submitAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label class="field-label">Username</label>
+            <input id="authUser" class="field-input" required minlength="3" placeholder="Enter your username..." />
+          </div>
+          <div>
+            <label class="field-label">Password</label>
+            <input id="authPass" type="password" class="field-input" required minlength="4" placeholder="Enter your password..." />
+          </div>
+          <div id="registerExtra" style="display:none;">
+            <label class="field-label">Profile Bio (optional)</label>
+            <input id="authBio" class="field-input" placeholder="Tell PQChat about yourself..." />
+          </div>
+          <p id="authError" style="color:#d90000; font-weight:bold; font-size:13px;"></p>
+          <button type="submit" class="btn btn-green" style="font-size:16px; padding:9px;">Enter PQChat &gt;&gt;</button>
+        </form>
+      </div>
+    </div>
   </div>
 
-  <div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <form onsubmit="createPost(event)" class="w-full max-w-lg space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
-      <h2 class="text-lg font-bold">Add Post / Media</h2>
-      <input id="postTitle" required placeholder="Title" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm" />
-      <select id="postType" onchange="toggleUrlInput()" class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm">
-        <option value="text">Text Post</option>
-        <option value="audio">Audio (MP3/WAV URL)</option>
-        <option value="video">Video (MP4 URL)</option>
-        <option value="image">Image (JPG/PNG URL)</option>
-      </select>
-      <input id="postUrl" placeholder="Direct media URL (https://...)" class="hidden w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm" />
-      <textarea id="postBody" rows="3" placeholder="Notes or description..." class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm"></textarea>
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('postModal')" class="rounded-xl px-4 py-2 text-xs text-zinc-400 hover:bg-zinc-800">Cancel</button>
-        <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Publish</button>
+  <!-- MODAL: CREATE POST (WITH REAL MEDIA UPLOAD) -->
+  <div class="modal-backdrop" id="postModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Create New Post</span>
+        <button class="btn" onclick="closeModal('postModal')">X</button>
       </div>
-    </form>
+      <form class="modal-body" onsubmit="submitPost(event)">
+        <div>
+          <label class="field-label">Subforum (optional)</label>
+          <select id="postSubforumSelect" class="field-input"></select>
+        </div>
+        <div>
+          <label class="field-label">Post Title</label>
+          <input id="postTitleInput" class="field-input" required placeholder="Write a catchy title..." />
+        </div>
+        <div>
+          <label class="field-label">Content / Message</label>
+          <textarea id="postBodyInput" class="field-input" rows="4" required placeholder="Write your post..."></textarea>
+        </div>
+        <div>
+          <label class="field-label">Upload Media (Image, Audio, or Video file)</label>
+          <input id="postMediaFile" type="file" accept="image/*,audio/*,video/*" class="field-input" />
+        </div>
+        <button type="submit" class="btn btn-green" style="font-size:15px;">Publish Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE SUBFORUM -->
+  <div class="modal-backdrop" id="subforumModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Create New Subforum</span>
+        <button class="btn" onclick="closeModal('subforumModal')">X</button>
+      </div>
+      <form class="modal-body" onsubmit="submitSubforum(event)">
+        <div>
+          <label class="field-label">Subforum Name</label>
+          <input id="sfNameInput" class="field-input" required placeholder="e.g. Retro Tech, Music Vault, General..." />
+        </div>
+        <div>
+          <label class="field-label">Description & Rules</label>
+          <textarea id="sfDescInput" class="field-input" rows="3" required placeholder="What is this subforum about?"></textarea>
+        </div>
+        <button type="submit" class="btn btn-green" style="font-size:15px;">Create Subforum</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: READ MORE (FULL POST + COMMENTS + MEDIA) -->
+  <div class="modal-backdrop" id="readMoreModal">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-header">
+        <span id="rmHeaderTitle">Post Details</span>
+        <button class="btn" onclick="closeModal('readMoreModal')">X</button>
+      </div>
+      <div class="modal-body" id="rmBody"></div>
+    </div>
   </div>
 
   <script>
-    const EMOJIS = ['🔥', '❤️', '😂', '👀'];
-    const STORAGE_KEY = 'pqchat_data_v1';
+    const DB_KEY = 'pqchat_v2_clean_db';
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      currentUser: null,
-      activeCommId: null,
-      filter: 'all',
-      messages: [
-        { id: 'm1', user: 'admin', text: 'Welcome to PQchat! Guests can react with emojis; sign in to chat & create communities.', time: '22:00', reactions: { '🔥': 3, '👀': 2 } }
-      ],
-      communities: [
-        {
-          id: 'c1',
-          slug: 'sound-vault',
-          name: 'Sound Vault',
-          tagline: 'Rare field recordings, beats & audio clips',
-          home: '📌 Welcome to Sound Vault!\nDrop direct .mp3 audio links or discuss sound design. Filter by AUDIO above to listen.',
-          creator: 'admin'
-        },
-        {
-          id: 'c2',
-          slug: 'internet-fossils',
-          name: 'Internet Fossils',
-          tagline: 'Old web gems, clips & visual history',
-          home: '📌 Preserving weird and wonderful internet artifacts. All media formats welcome!',
-          creator: 'admin'
-        }
-      ],
-      posts: [
-        {
-          id: 'p1',
-          commId: 'c1',
-          user: 'admin',
-          title: 'Ambient Rain & Synth Loop (Demo Audio)',
-          type: 'audio',
-          url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-          body: 'Test the inline audio player and filter bar right here.',
-          likes: 5,
-          dislikes: 0,
-          reactions: { '🔥': 4, '❤️': 2 }
-        },
-        {
-          id: 'p2',
-          commId: 'c2',
-          user: 'admin',
-          title: 'Late Night Grid Aesthetic',
-          type: 'image',
-          url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=80',
-          body: 'Sample visual archive item.',
-          likes: 8,
-          dislikes: 1,
-          reactions: { '👀': 3 }
-        }
-      ]
+    // Clean empty database — NO fake posts or fake users!
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
+      users: [],          // { id, username, password, memberSince, pfp, banner, bio, status, online, lastOnline, friends: [], incomingRequests: [] }
+      currentUserId: null,
+      subforums: [],      // { id, name, description, creatorId, createdAt }
+      posts: [],          // { id, subforumId, authorId, title, body, mediaType, mediaData, createdAt, likes: [], comments: [] }
+      publicChat: [],     // { id, authorId, text, time }
+      privateChats: {}    // { "id1_id2": [ { authorId, text, time } ] }
     };
 
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      render();
+    let currentView = 'home';
+    let selectedSubforumId = null;
+    let viewedProfileId = null;
+    let activePrivateChatUserId = null;
+    let searchQuery = '';
+    let sortMode = 'algorithm'; // 'algorithm' | 'newest' | 'top'
+    let authMode = 'login';
+
+    function saveDB() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      } catch (err) {
+        alert('Storage limit reached! Try uploading a smaller media file.');
+      }
+      renderAll();
     }
 
-    function openModal(id) { document.getElementById(id).classList.replace('hidden', 'flex'); }
-    function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); }
+    function getCurrentUser() {
+      return db.users.find(u => u.id === db.currentUserId) || null;
+    }
 
-    function requireAccount(reason) {
-      if (!state.currentUser) {
-        document.getElementById('authReason').textContent = reason;
-        openModal('authModal');
+    function getUserById(id) {
+      return db.users.find(u => u.id === id);
+    }
+
+    function formatDateShort(iso) {
+      const d = new Date(iso);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yy = String(d.getFullYear()).slice(-2);
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // AUTH GUARD: Guests can only scroll/view!
+    function requireLogin(reason) {
+      const me = getCurrentUser();
+      if (!me) {
+        openAuthModal(reason || 'You must log in or create an account to use this feature.');
         return false;
       }
       return true;
     }
 
-    function handleLogin(e) {
-      e.preventDefault();
-      const name = document.getElementById('usernameInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-      if (name.length < 3) return;
-      state.currentUser = name;
-      closeModal('authModal');
-      save();
+    function openAuthModal(reason = '') {
+      document.getElementById('authReasonText').textContent = reason;
+      document.getElementById('authError').textContent = '';
+      document.getElementById('authModal').classList.add('open');
     }
 
-    function logout() {
-      state.currentUser = null;
-      save();
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
     }
 
-    function sendChat(e) {
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('authError').textContent = '';
+      document.getElementById('registerExtra').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('tabLoginBtn').className = mode === 'login' ? 'btn btn-blue' : 'btn';
+      document.getElementById('tabRegisterBtn').className = mode === 'register' ? 'btn btn-blue' : 'btn';
+    }
+
+    function submitAuth(e) {
       e.preventDefault();
-      if (!requireAccount('Sign in to send messages in the Global Chatbox.')) return;
-      const input = document.getElementById('chatText');
-      if (!input.value.trim()) return;
-      state.messages.push({
-        id: 'm' + Date.now(),
-        user: state.currentUser,
-        text: input.value.trim(),
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        reactions: {}
+      const username = document.getElementById('authUser').value.trim();
+      const password = document.getElementById('authPass').value;
+      const errEl = document.getElementById('authError');
+
+      if (authMode === 'register') {
+        const exists = db.users.some(u => u.username.toLowerCase() === username.toLowerCase());
+        if (exists) {
+          errEl.textContent = 'That username is already taken.';
+          return;
+        }
+        const newUser = {
+          id: 'u_' + Date.now(),
+          username,
+          password,
+          memberSince: new Date().toISOString(),
+          pfp: '',
+          banner: '',
+          bio: document.getElementById('authBio').value.trim() || 'Hello, I am new on Public Quotum Chat!',
+          status: 'Just joined PQChat!',
+          online: true,
+          lastOnline: new Date().toISOString(),
+          friends: [],
+          incomingRequests: []
+        };
+        db.users.push(newUser);
+        db.currentUserId = newUser.id;
+        closeModal('authModal');
+        saveDB();
+      } else {
+        const user = db.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+        if (!user) {
+          errEl.textContent = 'Invalid username or password. Need an account? Click "Create Account" above.';
+          return;
+        }
+        user.online = true;
+        user.lastOnline = new Date().toISOString();
+        db.currentUserId = user.id;
+        closeModal('authModal');
+        saveDB();
+      }
+    }
+
+    function logoutUser() {
+      const me = getCurrentUser();
+      if (me) {
+        me.online = false;
+        me.lastOnline = new Date().toISOString();
+      }
+      db.currentUserId = null;
+      saveDB();
+    }
+
+    function updateStatus(val) {
+      const me = getCurrentUser();
+      if (!me) return;
+      me.status = val;
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      // Live update friend cards if visible
+      renderSidebarSubforums();
+    }
+
+    // NAVIGATION
+    function navigate(view, extraId = null) {
+      if (view === 'account' && !extraId) {
+        if (!requireLogin('Log in to view and customize your Account & Profile.')) return;
+        viewedProfileId = db.currentUserId;
+      }
+      if (view === 'profile' && extraId) {
+        viewedProfileId = extraId;
+      }
+      if (view === 'subforum_detail') {
+        selectedSubforumId = extraId;
+      } else {
+        selectedSubforumId = null;
+      }
+      currentView = view;
+      renderAll();
+    }
+
+    function handleSearch(q) {
+      searchQuery = q.trim().toLowerCase();
+      renderMain();
+    }
+
+    function refreshWhatsNew() {
+      // Shuffles tie-breakers in algorithm & re-renders
+      renderAll();
+    }
+
+    // FILE TO BASE64 HELPER
+    function readFileAsDataURL(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve({ data: reader.result, type: file.type });
+        reader.readAsDataURL(file);
       });
-      save();
     }
 
-    function reactMsg(id, emoji) {
-      const m = state.messages.find(x => x.id === id);
-      if (!m) return;
-      m.reactions[emoji] = (m.reactions[emoji] || 0) + 1;
-      save();
+    // CREATE POST
+    function openPostModal() {
+      if (!requireLogin('Log in to publish posts and upload media.')) return;
+      const sel = document.getElementById('postSubforumSelect');
+      sel.innerHTML = `<option value="">Main Home Feed (No Subforum)</option>` +
+        db.subforums.map(sf => `<option value="${sf.id}" ${selectedSubforumId === sf.id ? 'selected' : ''}>${sf.name}</option>`).join('');
+      document.getElementById('postTitleInput').value = '';
+      document.getElementById('postBodyInput').value = '';
+      document.getElementById('postMediaFile').value = '';
+      document.getElementById('postModal').classList.add('open');
     }
 
-    function openNewCommunityModal() {
-      if (requireAccount('Sign in to launch a free community.')) openModal('commModal');
-    }
-
-    function createCommunity(e) {
+    async function submitPost(e) {
       e.preventDefault();
-      const name = document.getElementById('commName').value.trim();
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      const newComm = {
-        id: 'c' + Date.now(),
-        slug,
-        name,
-        tagline: document.getElementById('commTag').value.trim(),
-        home: document.getElementById('commHome').value.trim(),
-        creator: state.currentUser
-      };
-      state.communities.unshift(newComm);
-      state.activeCommId = newComm.id;
-      closeModal('commModal');
-      save();
-    }
+      const me = getCurrentUser();
+      if (!me) return;
+      const fileInput = document.getElementById('postMediaFile');
+      const file = fileInput.files[0];
+      const media = await readFileAsDataURL(file);
 
-    function openNewPostModal() {
-      if (requireAccount('Sign in to publish posts or media.')) openModal('postModal');
-    }
-
-    function toggleUrlInput() {
-      const t = document.getElementById('postType').value;
-      const urlEl = document.getElementById('postUrl');
-      if (t === 'text') urlEl.classList.add('hidden');
-      else urlEl.classList.remove('hidden');
-    }
-
-    function createPost(e) {
-      e.preventDefault();
-      state.posts.unshift({
-        id: 'p' + Date.now(),
-        commId: state.activeCommId,
-        user: state.currentUser,
-        title: document.getElementById('postTitle').value.trim(),
-        type: document.getElementById('postType').value,
-        url: document.getElementById('postUrl').value.trim(),
-        body: document.getElementById('postBody').value.trim(),
-        likes: 0,
-        dislikes: 0,
-        reactions: {}
+      db.posts.unshift({
+        id: 'p_' + Date.now(),
+        subforumId: document.getElementById('postSubforumSelect').value || null,
+        authorId: me.id,
+        title: document.getElementById('postTitleInput').value.trim(),
+        body: document.getElementById('postBodyInput').value.trim(),
+        mediaType: media ? media.type : '',
+        mediaData: media ? media.data : '',
+        createdAt: new Date().toISOString(),
+        likes: [],
+        comments: []
       });
       closeModal('postModal');
-      save();
+      saveDB();
     }
 
-    function votePost(id, type) {
-      const p = state.posts.find(x => x.id === id);
-      if (!p) return;
-      if (type === 'like') p.likes++;
-      if (type === 'dislike') p.dislikes++;
-      save();
+    // CREATE SUBFORUM
+    function openSubforumModal() {
+      if (!requireLogin('Log in to create a new subforum.')) return;
+      document.getElementById('sfNameInput').value = '';
+      document.getElementById('sfDescInput').value = '';
+      document.getElementById('subforumModal').classList.add('open');
     }
 
-    function reactPost(id, emoji) {
-      const p = state.posts.find(x => x.id === id);
-      if (!p) return;
-      p.reactions[emoji] = (p.reactions[emoji] || 0) + 1;
-      save();
+    function submitSubforum(e) {
+      e.preventDefault();
+      const me = getCurrentUser();
+      if (!me) return;
+      const sf = {
+        id: 'sf_' + Date.now(),
+        name: document.getElementById('sfNameInput').value.trim(),
+        description: document.getElementById('sfDescInput').value.trim(),
+        creatorId: me.id,
+        createdAt: new Date().toISOString()
+      };
+      db.subforums.unshift(sf);
+      closeModal('subforumModal');
+      navigate('subforum_detail', sf.id);
+      saveDB();
     }
 
-    function setFilter(f) { state.filter = f; save(); }
-    function openComm(id) { state.activeCommId = id; save(); }
-    function openWall() { state.activeCommId = null; save(); }
+    // LIKES & COMMENTS
+    function toggleLike(postId) {
+      if (!requireLogin('Log in to like posts.')) return;
+      const me = getCurrentUser();
+      const post = db.posts.find(p => p.id === postId);
+      if (!post) return;
+      const idx = post.likes.indexOf(me.id);
+      if (idx === -1) post.likes.push(me.id);
+      else post.likes.splice(idx, 1);
+      saveDB();
+      if (document.getElementById('readMoreModal').classList.contains('open')) {
+        openReadMore(postId);
+      }
+    }
 
-    function renderPost(p) {
-      const comm = state.communities.find(c => c.id === p.commId);
+    function addComment(e, postId) {
+      e.preventDefault();
+      if (!requireLogin('Log in to reply to posts.')) return;
+      const me = getCurrentUser();
+      const input = document.getElementById('rmCommentInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const post = db.posts.find(p => p.id === postId);
+      post.comments.push({
+        id: 'c_' + Date.now(),
+        authorId: me.id,
+        text,
+        createdAt: new Date().toISOString()
+      });
+      saveDB();
+      openReadMore(postId);
+    }
+
+    function openReadMore(postId) {
+      const post = db.posts.find(p => p.id === postId);
+      if (!post) return;
+      const author = getUserById(post.authorId) || { username: 'Unknown', memberSince: post.createdAt };
+      const me = getCurrentUser();
+      const liked = me && post.likes.includes(me.id);
+
       let mediaHtml = '';
-      if (p.type === 'audio' && p.url) mediaHtml = `<audio controls src="${p.url}" class="mt-3 w-full"></audio>`;
-      if (p.type === 'video' && p.url) mediaHtml = `<video controls src="${p.url}" class="mt-3 max-h-80 w-full rounded-xl bg-black"></video>`;
-      if (p.type === 'image' && p.url) mediaHtml = `<img src="${p.url}" class="mt-3 max-h-80 rounded-xl object-cover" />`;
+      if (post.mediaData) {
+        if (post.mediaType.startsWith('image/')) {
+          mediaHtml = `<img src="${post.mediaData}" style="max-width:100%; max-height:360px; border:2px solid #111; margin-top:8px;" />`;
+        } else if (post.mediaType.startsWith('audio/')) {
+          mediaHtml = `<audio controls src="${post.mediaData}" style="width:100%; margin-top:8px;"></audio>`;
+        } else if (post.mediaType.startsWith('video/')) {
+          mediaHtml = `<video controls src="${post.mediaData}" style="max-width:100%; max-height:360px; border:2px solid #111; margin-top:8px;"></video>`;
+        }
+      }
+
+      document.getElementById('rmHeaderTitle').textContent = post.title;
+      document.getElementById('rmBody').innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-style:italic; font-size:13px; border-bottom:1px solid #ccc; padding-bottom:6px;">
+          <span>Posted by <strong>${author.username}</strong> (Member since: ${formatDateShort(author.memberSince)})</span>
+          <span>${formatTime(post.createdAt)} • ${formatDateShort(post.createdAt)}</span>
+        </div>
+        <p style="font-size:16px; line-height:1.5; white-space:pre-line;">${escapeHtml(post.body)}</p>
+        ${mediaHtml}
+        <div style="display:flex; gap:10px; align-items:center; margin-top:8px;">
+          <button class="btn ${liked ? 'btn-green' : ''}" onclick="toggleLike('${post.id}')">
+            👍 ${liked ? 'Liked' : 'Like'} (${post.likes.length})
+          </button>
+          <span style="font-size:13px; font-style:italic;">${post.comments.length} Comments</span>
+        </div>
+        <hr style="border:1px solid #ccc; margin:6px 0;" />
+        <div style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;">
+          ${post.comments.length === 0 ? '<em style="font-size:13px; color:#555;">No comments yet.</em>' : post.comments.map(c => {
+            const cu = getUserById(c.authorId) || { username: 'User' };
+            return `<div style="background:#f4f6ff; border:1px solid #999; padding:6px 8px; font-size:13px;">
+              <strong>${escapeHtml(cu.username)}</strong> <span style="color:#666;">(${formatTime(c.createdAt)})</span>: ${escapeHtml(c.text)}
+            </div>`;
+          }).join('')}
+        </div>
+        <form onsubmit="addComment(event, '${post.id}')" style="display:flex; gap:6px; margin-top:6px;">
+          <input id="rmCommentInput" class="field-input" placeholder="${me ? 'Write a comment...' : 'Log in to comment...'}" ${me ? '' : 'disabled'} />
+          <button type="submit" class="btn btn-blue">Reply</button>
+        </form>
+      `;
+      document.getElementById('readMoreModal').classList.add('open');
+    }
+
+    // FRIENDS SYSTEM
+    function sendFriendRequest(targetId) {
+      if (!requireLogin('Log in to add friends.')) return;
+      const me = getCurrentUser();
+      const target = getUserById(targetId);
+      if (!target || target.id === me.id) return;
+      if (me.friends.includes(target.id)) return;
+      if (!target.incomingRequests.includes(me.id)) {
+        target.incomingRequests.push(me.id);
+      }
+      saveDB();
+    }
+
+    function acceptFriendRequest(fromId) {
+      const me = getCurrentUser();
+      const other = getUserById(fromId);
+      if (!me || !other) return;
+      me.incomingRequests = me.incomingRequests.filter(id => id !== fromId);
+      if (!me.friends.includes(fromId)) me.friends.push(fromId);
+      if (!other.friends.includes(me.id)) other.friends.push(me.id);
+      saveDB();
+    }
+
+    function removeFriend(friendId) {
+      const me = getCurrentUser();
+      const other = getUserById(friendId);
+      if (!me) return;
+      me.friends = me.friends.filter(id => id !== friendId);
+      if (other) other.friends = other.friends.filter(id => id !== me.id);
+      saveDB();
+    }
+
+    // PROFILE CUSTOMIZATION (FACEBOOK-STYLE BANNER & PFP)
+    async function uploadProfileImage(type, inputEl) {
+      const me = getCurrentUser();
+      if (!me || !inputEl.files[0]) return;
+      const res = await readFileAsDataURL(inputEl.files[0]);
+      if (res) {
+        me[type] = res.data;
+        saveDB();
+      }
+    }
+
+    function updateBio(e) {
+      e.preventDefault();
+      const me = getCurrentUser();
+      if (!me) return;
+      me.bio = document.getElementById('bioEditInput').value.trim();
+      saveDB();
+    }
+
+    // CHATBOXES (PUBLIC & PRIVATE)
+    function sendPublicChat(e) {
+      e.preventDefault();
+      if (!requireLogin('Log in to chat in the Public Chatbox.')) return;
+      const input = document.getElementById('pubChatInput');
+      if (!input.value.trim()) return;
+      db.publicChat.push({
+        id: 'pc_' + Date.now(),
+        authorId: db.currentUserId,
+        text: input.value.trim(),
+        time: formatTime(new Date().toISOString())
+      });
+      saveDB();
+    }
+
+    function sendPrivateChat(e, otherId) {
+      e.preventDefault();
+      if (!requireLogin('Log in to send private messages.')) return;
+      const input = document.getElementById('privChatInput');
+      if (!input.value.trim()) return;
+      const key = [db.currentUserId, otherId].sort().join('_');
+      if (!db.privateChats[key]) db.privateChats[key] = [];
+      db.privateChats[key].push({
+        authorId: db.currentUserId,
+        text: input.value.trim(),
+        time: formatTime(new Date().toISOString())
+      });
+      saveDB();
+    }
+
+    // FEED RANKING ALGORITHM (Recency + Likes + Comments + Friends Boost)
+    function getSortedPosts(list) {
+      const me = getCurrentUser();
+      return [...list].sort((a, b) => {
+        if (sortMode === 'newest') {
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        }
+        if (sortMode === 'top') {
+          return b.likes.length - a.likes.length;
+        }
+        // Algorithm score
+        const ageHoursA = (Date.now() - new Date(a.createdAt)) / 3600000;
+        const ageHoursB = (Date.now() - new Date(b.createdAt)) / 3600000;
+        const friendBoostA = me && me.friends.includes(a.authorId) ? 5 : 0;
+        const friendBoostB = me && me.friends.includes(b.authorId) ? 5 : 0;
+        const scoreA = (a.likes.length * 3 + a.comments.length * 2 + friendBoostA + 4) / Math.pow(ageHoursA + 2, 1.2);
+        const scoreB = (b.likes.length * 3 + b.comments.length * 2 + friendBoostB + 4) / Math.pow(ageHoursB + 2, 1.2);
+        return scoreB - scoreA;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // RENDER SIDEBAR SUBFORUMS
+    function renderSidebarSubforums() {
+      const container = document.getElementById('sidebarSubforums');
+      if (db.subforums.length === 0) {
+        container.innerHTML = `
+          <div class="subforum-box" onclick="openSubforumModal()">
+            <div class="sf-title">{subforum}</div>
+            <div class="sf-notif">0 Notifications</div>
+          </div>
+          <div class="subforum-box" onclick="navigate('community')">
+            <div class="sf-title">+ Create Subforum</div>
+            <div class="sf-online">0 Online</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = db.subforums.slice(0, 4).map((sf, idx) => {
+        const postCount = db.posts.filter(p => p.subforumId === sf.id).length;
+        const onlineCount = db.users.filter(u => u.online).length;
+        return `
+          <div class="subforum-box" onclick="navigate('subforum_detail', '${sf.id}')">
+            <div class="sf-title">${escapeHtml(sf.name)}</div>
+            ${idx % 2 === 0
+              ? `<div class="sf-notif">${postCount} Notifications</div>`
+              : `<div class="sf-online">${onlineCount} Online</div>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // RENDER BOTTOM LEFT USER STATUS PANEL
+    function renderUserStatusPanel() {
+      const panel = document.getElementById('userStatusPanel');
+      const me = getCurrentUser();
+
+      if (!me) {
+        panel.innerHTML = `
+          <div class="usp-username">Guest (Read-Only)</div>
+          <div class="usp-row">
+            <div class="usp-pfp" onclick="openAuthModal('Log in to set your profile picture.')">{pfp}</div>
+            <div class="usp-right">
+              <div class="usp-status-label">Status; <span class="offline-dot"></span></div>
+              <textarea class="usp-status-box" readonly onclick="openAuthModal('Log in to broadcast your status to friends.')" placeholder="Log in to set status..."></textarea>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      panel.innerHTML = `
+        <div class="usp-username">${escapeHtml(me.username)}</div>
+        <div class="usp-row">
+          <div class="usp-pfp" onclick="navigate('account')" title="Edit Profile">
+            ${me.pfp ? `<img src="${me.pfp}" />` : `{pfp}`}
+          </div>
+          <div class="usp-right">
+            <div class="usp-status-label">Status; <span class="online-dot"></span></div>
+            <textarea
+              class="usp-status-box"
+              placeholder="Write your status..."
+              oninput="updateStatus(this.value)"
+            >${escapeHtml(me.status)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    // RENDER POST CARD (EXACTLY MATCHING PAINT.NET DESIGN)
+    function renderPostCard(post) {
+      const author = getUserById(post.authorId) || { username: 'User', memberSince: post.createdAt, pfp: '' };
+      const sf = post.subforumId ? db.subforums.find(s => s.id === post.subforumId) : null;
+      const me = getCurrentUser();
+      const liked = me && post.likes.includes(me.id);
 
       return `
-        <article class="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
-          <div class="mb-2 flex items-center justify-between text-xs text-zinc-400">
-            <div>
-              ${comm && !state.activeCommId ? `<button onclick="openComm('${comm.id}')" class="mr-2 rounded bg-indigo-500/15 px-2 py-0.5 font-semibold text-indigo-400">/${comm.slug}</button>` : ''}
-              <span>by @${p.user}</span>
+        <article class="post-card">
+          <div class="post-left">
+            <div class="post-pfp" onclick="navigate('profile', '${author.id}')">
+              ${author.pfp ? `<img src="${author.pfp}" />` : `{pfp}`}
             </div>
-            <span class="rounded bg-zinc-950 px-2 py-0.5 text-[10px] uppercase">${p.type}</span>
+            <div class="read-more-bar" onclick="openReadMore('${post.id}')">Read more</div>
           </div>
-          <h3 class="text-lg font-bold text-white">${p.title}</h3>
-          ${p.body ? `<p class="mt-1 text-sm text-zinc-300">${p.body}</p>` : ''}
-          ${mediaHtml}
-          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-3">
-            <button onclick="votePost('${p.id}','like')" class="rounded-lg bg-zinc-950 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-800">👍 ${p.likes}</button>
-            <button onclick="votePost('${p.id}','dislike')" class="rounded-lg bg-zinc-950 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-800">👎 ${p.dislikes}</button>
-            ${EMOJIS.map(em => `<button onclick="reactPost('${p.id}','${em}')" class="rounded-full bg-zinc-950 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-800">${em} ${p.reactions[em] || ''}</button>`).join('')}
+          <div class="post-right">
+            <div class="post-meta-top">
+              <div>
+                <div class="post-author" onclick="navigate('profile', '${author.id}')">${escapeHtml(author.username)}</div>
+                <div class="post-member-since">Member since: ${formatDateShort(author.memberSince)}</div>
+              </div>
+              <div class="post-timestamps">
+                <div>${formatTime(post.createdAt)}</div>
+                <div>${formatDateShort(post.createdAt)}</div>
+              </div>
+            </div>
+
+            <div class="post-title" onclick="openReadMore('${post.id}')">${escapeHtml(post.title)}</div>
+
+            <div class="post-tags">
+              ${sf ? `<span class="tag-pill" onclick="navigate('subforum_detail', '${sf.id}')"># ${escapeHtml(sf.name)}</span>` : ''}
+              ${post.mediaType ? `<span class="tag-pill">📎 ${post.mediaType.split('/')[0].toUpperCase()}</span>` : ''}
+              <button class="btn" style="padding:2px 8px; font-size:12px;" onclick="toggleLike('${post.id}')">
+                👍 ${post.likes.length} ${liked ? '(Liked)' : ''}
+              </button>
+              <button class="btn" style="padding:2px 8px; font-size:12px;" onclick="openReadMore('${post.id}')">
+                💬 ${post.comments.length}
+              </button>
+            </div>
           </div>
         </article>
       `;
     }
 
-    function render() {
-      document.getElementById('authArea').innerHTML = state.currentUser
-        ? `<span class="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-indigo-400">@${state.currentUser}</span>
-           <button onclick="logout()" class="rounded-xl border border-zinc-800 px-3 py-1.5 text-xs text-zinc-400 hover:text-white">Sign Out</button>`
-        : `<span class="hidden text-xs text-zinc-400 md:inline">Guest Mode (Browse & React)</span>
-           <button onclick="requireAccount('Create a free username to unlock chat & communities.')" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">Sign In / Join</button>`;
-
-      document.getElementById('chatFeed').innerHTML = state.messages.map(m => `
-        <div class="rounded-xl border border-zinc-800/80 bg-zinc-950/70 p-3">
-          <div class="mb-1 flex justify-between text-xs">
-            <span class="font-bold text-indigo-400">@${m.user}</span>
-            <span class="text-zinc-500">${m.time}</span>
-          </div>
-          <p class="text-sm text-zinc-200">${m.text}</p>
-          <div class="mt-2 flex gap-1.5">
-            ${EMOJIS.map(em => `<button onclick="reactMsg('${m.id}','${em}')" class="rounded-full bg-zinc-900 px-2 py-0.5 text-xs text-zinc-400 hover:bg-zinc-800">${em} ${m.reactions[em] || ''}</button>`).join('')}
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('chatInputArea').innerHTML = state.currentUser
-        ? `<div class="flex gap-2">
-             <input id="chatText" placeholder="Message the world..." class="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
-             <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500">Send</button>
-           </div>`
-        : `<button type="button" onclick="requireAccount('Sign in to chat globally.')" class="w-full rounded-xl border border-dashed border-zinc-700 bg-zinc-950/60 py-2.5 text-xs text-zinc-400 hover:border-indigo-500">
-             Guest mode: React with emojis above — Click to sign in & chat
-           </button>`;
-
-      const filters = ['all', 'audio', 'video', 'image', 'text'];
-      document.getElementById('filterBar').innerHTML = filters.map(f => `
-        <button onclick="setFilter('${f}')" class="rounded-xl px-3 py-1.5 text-xs font-semibold uppercase ${state.filter === f ? 'bg-indigo-600 text-white' : 'bg-zinc-950 text-zinc-400 hover:text-white'}">
-          ${f}
-        </button>
-      `).join('');
-
-      const visiblePosts = state.posts.filter(p => (state.activeCommId ? p.commId === state.activeCommId : true) && (state.filter === 'all' ? true : p.type === state.filter));
-
-      if (!state.activeCommId) {
-        document.getElementById('mainContent').innerHTML = `
-          <div class="space-y-6">
-            <div>
-              <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-400">Community Wall (${state.communities.length})</h2>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                ${state.communities.map(c => `
-                  <div onclick="openComm('${c.id}')" class="cursor-pointer rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5 transition hover:border-indigo-500">
-                    <div class="flex justify-between">
-                      <span class="text-lg font-bold text-white">/${c.slug}</span>
-                      <span class="text-xs text-zinc-500">by @${c.creator}</span>
-                    </div>
-                    <p class="mt-1 text-sm text-zinc-300">${c.tagline}</p>
-                    <p class="mt-3 line-clamp-2 rounded-lg bg-zinc-950 p-2.5 text-xs text-zinc-400">${c.home}</p>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-            <div>
-              <h2 class="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-400">Archive Feed (${state.filter})</h2>
-              <div class="space-y-4">${visiblePosts.map(renderPost).join('')}</div>
-            </div>
+    // RENDER FRIENDS SECTION ("What your friends are doing:")
+    function renderFriendsDoingSection() {
+      const me = getCurrentUser();
+      if (!me) {
+        return `
+          <h2 class="friends-section-title">What your friends are doing:</h2>
+          <div class="empty-state">
+            Log in or create an account to add friends and see their live status speech bubbles here!
           </div>
         `;
-      } else {
-        const comm = state.communities.find(c => c.id === state.activeCommId);
-        document.getElementById('mainContent').innerHTML = `
-          <div class="space-y-6">
-            <div class="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-zinc-900 to-indigo-950/40 p-6">
-              <button onclick="openWall()" class="mb-3 text-xs font-semibold text-indigo-400 hover:underline">← Back to Community Wall</button>
-              <div class="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <h1 class="text-2xl font-black text-white">${comm.name}</h1>
-                  <p class="text-sm text-zinc-300">${comm.tagline}</p>
-                </div>
-                <button onclick="openNewPostModal()" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">+ Add Post / Media</button>
+      }
+
+      const myFriends = me.friends.map(id => getUserById(id)).filter(Boolean);
+      if (myFriends.length === 0) {
+        return `
+          <h2 class="friends-section-title">What your friends are doing:</h2>
+          <div class="empty-state">
+            You haven't added any friends yet. Go to <strong>&gt; Friends</strong> or <strong>&gt; Explore</strong> to add people!
+          </div>
+        `;
+      }
+
+      return `
+        <h2 class="friends-section-title">What your friends are doing:</h2>
+        <div class="friends-grid">
+          ${myFriends.map(f => `
+            <div class="friend-card">
+              <div class="friend-pfp" onclick="navigate('profile', '${f.id}')">
+                ${f.pfp ? `<img src="${f.pfp}" />` : `{pfp}`}
               </div>
-              <div class="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/80 p-4">
-                <div class="mb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-400">Community Homepage & Pinned Info</div>
-                <p class="whitespace-pre-line text-sm text-zinc-200">${comm.home}</p>
+              <div class="friend-info">
+                ${f.online
+                  ? `<div class="status-speech-bubble" title="${escapeHtml(f.status)}">${escapeHtml(f.status || 'Online')}</div>`
+                  : `<div class="friend-last-online">Last online; ${formatDateShort(f.lastOnline)}</div>`
+                }
+                <div class="friend-name" onclick="navigate('profile', '${f.id}')">${escapeHtml(f.username)}</div>
+                <div class="friend-state">${f.online ? 'online' : 'offline'}</div>
               </div>
             </div>
-            <div class="space-y-4">${visiblePosts.map(renderPost).join('')}</div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // MAIN VIEW ROUTER
+    function renderMain() {
+      const main = document.getElementById('mainView');
+      const me = getCurrentUser();
+
+      // Update active nav highlight
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const activeNav = document.getElementById('nav-' + currentView);
+      if (activeNav) activeNav.classList.add('active');
+
+      // 1. HOME FEED
+      if (currentView === 'home') {
+        let filtered = db.posts;
+        if (searchQuery) {
+          filtered = filtered.filter(p =>
+            p.title.toLowerCase().includes(searchQuery) ||
+            p.body.toLowerCase().includes(searchQuery)
+          );
+        }
+        const sorted = getSortedPosts(filtered);
+
+        main.innerHTML = `
+          <div class="welcome-header">
+            <h1 class="welcome-title">Welcome, ${me ? escapeHtml(me.username) : 'Guest'}!</h1>
+            <a class="whats-new-link" onclick="refreshWhatsNew()">
+              <span class="wn-top">What's new?</span>
+              <span class="wn-sub">(refreshes the page)</span>
+            </a>
+          </div>
+
+          <div class="toolbar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-green" onclick="openPostModal()">+ New Post / Upload Media</button>
+              <button class="btn" onclick="openSubforumModal()">+ Create Subforum</button>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span style="font-size:12px; font-weight:bold;">Feed Sort:</span>
+              <button class="btn ${sortMode === 'algorithm' ? 'btn-blue' : ''}" onclick="sortMode='algorithm'; renderMain()">Algorithm</button>
+              <button class="btn ${sortMode === 'newest' ? 'btn-blue' : ''}" onclick="sortMode='newest'; renderMain()">Newest</button>
+              <button class="btn ${sortMode === 'top' ? 'btn-blue' : ''}" onclick="sortMode='top'; renderMain()">Top Liked</button>
+            </div>
+          </div>
+
+          <div class="post-list">
+            ${sorted.length === 0
+              ? `<div class="empty-state">No posts yet. ${me ? 'Click "+ New Post / Upload Media" above to create the first post!' : 'Guests can only scroll. Log in to publish the first post!'}</div>`
+              : sorted.map(renderPostCard).join('')
+            }
+          </div>
+
+          ${renderFriendsDoingSection()}
+        `;
+        return;
+      }
+
+      // 2. COMMUNITY (SUBFORUMS LIST)
+      if (currentView === 'community') {
+        const list = db.subforums.filter(sf =>
+          !searchQuery || sf.name.toLowerCase().includes(searchQuery) || sf.description.toLowerCase().includes(searchQuery)
+        );
+        main.innerHTML = `
+          <div class="welcome-header">
+            <h1 class="welcome-title">Communities &amp; Subforums</h1>
+            <button class="btn btn-green" onclick="openSubforumModal()">+ Create Subforum</button>
+          </div>
+          <div class="post-list">
+            ${list.length === 0
+              ? `<div class="empty-state">No subforums created yet. Click "+ Create Subforum" to start one!</div>`
+              : list.map(sf => {
+                  const creator = getUserById(sf.creatorId) || { username: 'User' };
+                  const count = db.posts.filter(p => p.subforumId === sf.id).length;
+                  return `
+                    <div style="background:#fff; border:2px solid #111; padding:14px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                      <div>
+                        <div style="font-size:22px; font-weight:bold; font-style:italic; cursor:pointer; color:#0044ff;" onclick="navigate('subforum_detail', '${sf.id}')">${escapeHtml(sf.name)}</div>
+                        <p style="margin-top:4px; font-size:14px;">${escapeHtml(sf.description)}</p>
+                        <div style="margin-top:6px; font-size:12px; color:#555;">Created by <strong>${escapeHtml(creator.username)}</strong> • ${count} posts</div>
+                      </div>
+                      <button class="btn btn-green" onclick="navigate('subforum_detail', '${sf.id}')">Open &gt;&gt;</button>
+                    </div>
+                  `;
+                }).join('')
+            }
+          </div>
+        `;
+        return;
+      }
+
+      // 2B. SUBFORUM DETAIL PAGE
+      if (currentView === 'subforum_detail') {
+        const sf = db.subforums.find(s => s.id === selectedSubforumId);
+        if (!sf) return navigate('community');
+        const sfPosts = getSortedPosts(db.posts.filter(p => p.subforumId === sf.id));
+        main.innerHTML = `
+          <div style="background:#fff; border:2px solid #111; padding:16px; margin-bottom:14px;">
+            <button class="btn" onclick="navigate('community')" style="margin-bottom:8px;">&lt; Back to Communities</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h1 class="welcome-title">${escapeHtml(sf.name)}</h1>
+                <p style="margin-top:4px; font-size:15px;">${escapeHtml(sf.description)}</p>
+              </div>
+              <button class="btn btn-green" onclick="openPostModal()">+ Post in ${escapeHtml(sf.name)}</button>
+            </div>
+          </div>
+          <div class="post-list">
+            ${sfPosts.length === 0
+              ? `<div class="empty-state">No posts in this subforum yet.</div>`
+              : sfPosts.map(renderPostCard).join('')
+            }
+          </div>
+        `;
+        return;
+      }
+
+      // 3. FRIENDS PAGE
+      if (currentView === 'friends') {
+        if (!me) {
+          main.innerHTML = `
+            <h1 class="welcome-title" style="margin-bottom:12px;">Friends</h1>
+            <div class="empty-state">
+              You are browsing as a Guest. <button class="btn btn-blue" onclick="openAuthModal('Log in to manage friends.')">Log In / Create Account</button> to add friends!
+            </div>
+          `;
+          return;
+        }
+        const incoming = me.incomingRequests.map(id => getUserById(id)).filter(Boolean);
+        const myFriends = me.friends.map(id => getUserById(id)).filter(Boolean);
+        const otherUsers = db.users.filter(u => u.id !== me.id && !me.friends.includes(u.id));
+
+        main.innerHTML = `
+          <h1 class="welcome-title" style="margin-bottom:14px;">Friends &amp; Connections</h1>
+
+          ${incoming.length > 0 ? `
+            <div style="background:#fff8dc; border:2px solid #111; padding:12px; margin-bottom:16px;">
+              <h3 style="font-style:italic; margin-bottom:8px;">Incoming Friend Requests (${incoming.length})</h3>
+              ${incoming.map(u => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-top:1px solid #ccc;">
+                  <strong>${escapeHtml(u.username)}</strong>
+                  <button class="btn btn-green" onclick="acceptFriendRequest('${u.id}')">Accept Friend</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <h3 style="font-style:italic; margin-bottom:8px;">Your Friends (${myFriends.length})</h3>
+          <div class="friends-grid" style="margin-bottom:20px;">
+            ${myFriends.length === 0
+              ? `<div class="empty-state">No friends yet. Add registered users below!</div>`
+              : myFriends.map(f => `
+                <div class="friend-card">
+                  <div class="friend-pfp" onclick="navigate('profile', '${f.id}')">${f.pfp ? `<img src="${f.pfp}" />` : `{pfp}`}</div>
+                  <div class="friend-info">
+                    <div class="status-speech-bubble">${escapeHtml(f.status || 'Online')}</div>
+                    <div class="friend-name" onclick="navigate('profile', '${f.id}')">${escapeHtml(f.username)}</div>
+                    <div style="display:flex; gap:6px; margin-top:6px;">
+                      <button class="btn btn-blue" style="padding:2px 8px; font-size:11px;" onclick="activePrivateChatUserId='${f.id}'; navigate('chat')">Private Chat</button>
+                      <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="removeFriend('${f.id}')">Unfriend</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')
+            }
+          </div>
+
+          <h3 style="font-style:italic; margin-bottom:8px;">Find People on PQChat (${otherUsers.length})</h3>
+          <div class="post-list">
+            ${otherUsers.length === 0
+              ? `<div class="empty-state">No other registered users yet.</div>`
+              : otherUsers.map(u => {
+                  const sent = u.incomingRequests.includes(me.id);
+                  return `
+                    <div style="background:#fff; border:2px solid #111; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
+                      <div>
+                        <strong style="font-size:18px; cursor:pointer;" onclick="navigate('profile', '${u.id}')">${escapeHtml(u.username)}</strong>
+                        <div style="font-size:12px; color:#555;">Member since: ${formatDateShort(u.memberSince)}</div>
+                      </div>
+                      ${sent
+                        ? `<span style="font-style:italic; font-weight:bold; color:#0044ff;">Request Sent</span>`
+                        : `<button class="btn btn-green" onclick="sendFriendRequest('${u.id}')">+ Add Friend</button>`
+                      }
+                    </div>
+                  `;
+                }).join('')
+            }
+          </div>
+        `;
+        return;
+      }
+
+      // 4. ACCOUNT / FACEBOOK-STYLE PROFILE PAGE
+      if (currentView === 'account' || currentView === 'profile') {
+        const target = getUserById(viewedProfileId) || me;
+        if (!target) return navigate('home');
+        const isOwner = me && me.id === target.id;
+        const isFriend = me && me.friends.includes(target.id);
+        const userPosts = getSortedPosts(db.posts.filter(p => p.authorId === target.id));
+
+        main.innerHTML = `
+          <div class="profile-banner">
+            ${target.banner ? `<img src="${target.banner}" />` : ''}
+            ${isOwner ? `
+              <label class="btn" style="position:absolute; right:10px; bottom:10px; font-size:12px;">
+                📷 Change Banner
+                <input type="file" accept="image/*" style="display:none;" onchange="uploadProfileImage('banner', this)" />
+              </label>
+            ` : ''}
+          </div>
+
+          <div class="profile-header-card">
+            <div style="display:flex; gap:14px; align-items:center;">
+              <div class="profile-avatar-lg">
+                ${target.pfp ? `<img src="${target.pfp}" />` : `{pfp}`}
+              </div>
+              <div>
+                <h1 style="font-size:28px; font-style:italic;">${escapeHtml(target.username)}</h1>
+                <div style="font-size:13px; font-style:italic;">Member since: ${formatDateShort(target.memberSince)} • ${target.friends.length} Friends</div>
+                <div style="margin-top:4px; font-size:14px;">${escapeHtml(target.bio)}</div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${isOwner ? `
+                <label class="btn">
+                  🖼️ Upload {pfp}
+                  <input type="file" accept="image/*" style="display:none;" onchange="uploadProfileImage('pfp', this)" />
+                </label>
+                <button class="btn" onclick="logoutUser()">Log Out</button>
+              ` : `
+                ${isFriend
+                  ? `<button class="btn btn-blue" onclick="activePrivateChatUserId='${target.id}'; navigate('chat')">Private Chat</button>
+                     <button class="btn" onclick="removeFriend('${target.id}')">Unfriend</button>`
+                  : `<button class="btn btn-green" onclick="sendFriendRequest('${target.id}')">+ Add Friend</button>`
+                }
+              `}
+            </div>
+          </div>
+
+          ${isOwner ? `
+            <form onsubmit="updateBio(event)" style="background:#fff; border:2px solid #111; padding:12px; margin-bottom:14px; display:flex; gap:8px;">
+              <input id="bioEditInput" class="field-input" value="${escapeHtml(target.bio)}" placeholder="Update your Facebook-style profile bio..." />
+              <button type="submit" class="btn btn-blue">Save Bio</button>
+            </form>
+          ` : ''}
+
+          <h2 style="font-style:italic; margin-bottom:10px;">${escapeHtml(target.username)}'s Wall Posts (${userPosts.length})</h2>
+          <div class="post-list">
+            ${userPosts.length === 0
+              ? `<div class="empty-state">No wall posts yet.</div>`
+              : userPosts.map(renderPostCard).join('')
+            }
+          </div>
+        `;
+        return;
+      }
+
+      // 5. PQC NEWS
+      if (currentView === 'news') {
+        main.innerHTML = `
+          <h1 class="welcome-title" style="margin-bottom:12px;">PQC News &amp; Changelog</h1>
+          <div style="background:#fff; border:2px solid #111; padding:16px; line-height:1.6;">
+            <h3 style="font-style:italic; color:#0044ff;">Public Quotum Chat v1.0 Launched!</h3>
+            <p style="margin-top:6px;">Welcome to <strong>Public Quotum Chat (PQChat)</strong>. Create your account with a password, upload your custom banner and profile picture, create subforums, publish posts with audio/video/image uploads, and chat publicly or privately with your friends.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // 6. EXPLORE
+      if (currentView === 'explore') {
+        main.innerHTML = `
+          <h1 class="welcome-title" style="margin-bottom:12px;">Explore PQChat</h1>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:18px;">
+            <div style="background:#fff; border:2px solid #111; padding:14px;">
+              <strong>Registered Users:</strong> ${db.users.length}
+            </div>
+            <div style="background:#fff; border:2px solid #111; padding:14px;">
+              <strong>Total Subforums:</strong> ${db.subforums.length}
+            </div>
+            <div style="background:#fff; border:2px solid #111; padding:14px;">
+              <strong>Published Posts:</strong> ${db.posts.length}
+            </div>
+          </div>
+
+          <h3 style="font-style:italic; margin-bottom:8px;">All Registered Members</h3>
+          <div class="post-list">
+            ${db.users.length === 0
+              ? `<div class="empty-state">No registered users yet. Be the first to create an account!</div>`
+              : db.users.map(u => `
+                <div style="background:#fff; border:2px solid #111; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <strong style="cursor:pointer; font-size:18px;" onclick="navigate('profile', '${u.id}')">${escapeHtml(u.username)}</strong>
+                    <span style="margin-left:8px; font-size:12px; color:${u.online ? '#009919' : '#666'};">(${u.online ? 'online' : 'offline'})</span>
+                  </div>
+                  <button class="btn" onclick="navigate('profile', '${u.id}')">View Profile</button>
+                </div>
+              `).join('')
+            }
+          </div>
+        `;
+        return;
+      }
+
+      // 7. CHATBOXES (PUBLIC & PRIVATE)
+      if (currentView === 'chat') {
+        const myFriends = me ? me.friends.map(id => getUserById(id)).filter(Boolean) : [];
+        const activeFriend = activePrivateChatUserId ? getUserById(activePrivateChatUserId) : null;
+        const privKey = me && activeFriend ? [me.id, activeFriend.id].sort().join('_') : null;
+        const privMsgs = privKey ? (db.privateChats[privKey] || []) : [];
+
+        main.innerHTML = `
+          <h1 class="welcome-title" style="margin-bottom:12px;">Chatboxes (Public &amp; Private)</h1>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+            <!-- PUBLIC CHATBOX -->
+            <div>
+              <h3 style="font-style:italic; margin-bottom:6px;">🌐 Public Global Chatbox</h3>
+              <div class="chat-box-container">
+                <div class="chat-messages">
+                  ${db.publicChat.length === 0
+                    ? `<em style="color:#666;">No public messages yet.</em>`
+                    : db.publicChat.map(m => {
+                        const au = getUserById(m.authorId) || { username: 'User' };
+                        return `<div class="chat-msg"><strong>${escapeHtml(au.username)}</strong> <span style="font-size:11px; color:#666;">(${m.time})</span>: ${escapeHtml(m.text)}</div>`;
+                      }).join('')
+                  }
+                </div>
+                <form class="chat-form" onsubmit="sendPublicChat(event)">
+                  <input id="pubChatInput" placeholder="${me ? 'Message everyone...' : 'Log in to chat...'}" />
+                  <button type="submit" class="btn btn-green" style="border:none; border-left:2px solid #111;">Send</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- PRIVATE CHATBOX -->
+            <div>
+              <h3 style="font-style:italic; margin-bottom:6px;">🔒 Private Friend Chatbox</h3>
+              ${!me ? `<div class="empty-state">Log in to chat privately with your friends.</div>` : `
+                <div style="margin-bottom:6px;">
+                  <select class="field-input" onchange="activePrivateChatUserId=this.value; renderMain()">
+                    <option value="">-- Select a Friend to Chat Privately --</option>
+                    ${myFriends.map(f => `<option value="${f.id}" ${activePrivateChatUserId === f.id ? 'selected' : ''}>${escapeHtml(f.username)} (${f.online ? 'online' : 'offline'})</option>`).join('')}
+                  </select>
+                </div>
+                ${activeFriend ? `
+                  <div class="chat-box-container" style="height:396px;">
+                    <div class="chat-messages">
+                      ${privMsgs.length === 0
+                        ? `<em style="color:#666;">Start a private conversation with ${escapeHtml(activeFriend.username)}...</em>`
+                        : privMsgs.map(m => {
+                            const au = getUserById(m.authorId) || { username: 'User' };
+                            return `<div class="chat-msg"><strong>${escapeHtml(au.username)}</strong> <span style="font-size:11px; color:#666;">(${m.time})</span>: ${escapeHtml(m.text)}</div>`;
+                          }).join('')
+                      }
+                    </div>
+                    <form class="chat-form" onsubmit="sendPrivateChat(event, '${activeFriend.id}')">
+                      <input id="privChatInput" placeholder="Private message to ${escapeHtml(activeFriend.username)}..." />
+                      <button type="submit" class="btn btn-blue" style="border:none; border-left:2px solid #111;">Send</button>
+                    </form>
+                  </div>
+                ` : `<div class="empty-state">Select a friend above (or add friends first) to open a private chatbox.</div>`}
+              `}
+            </div>
           </div>
         `;
       }
     }
 
-    render();
+    function renderAll() {
+      const me = getCurrentUser();
+      const onlineCount = db.users.filter(u => u.online).length;
+      document.getElementById('usersOnlineBadge').textContent = `${onlineCount} users online`;
+
+      const topAuthBtn = document.getElementById('topAuthBtn');
+      if (me) {
+        topAuthBtn.textContent = `@${me.username} (Log Out)`;
+        topAuthBtn.onclick = logoutUser;
+      } else {
+        topAuthBtn.textContent = 'Log In / Sign Up';
+        topAuthBtn.onclick = () => openAuthModal('Log in or create an account to interact.');
+      }
+
+      const reqBadge = document.getElementById('friendReqBadge');
+      if (me && me.incomingRequests.length > 0) {
+        reqBadge.innerHTML = `<span style="background:#f50000; color:#fff; font-size:11px; padding:1px 6px; border:1px solid #111;">${me.incomingRequests.length}</span>`;
+      } else {
+        reqBadge.innerHTML = '';
+      }
+
+      renderSidebarSubforums();
+      renderUserStatusPanel();
+      renderMain();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
